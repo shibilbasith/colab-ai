@@ -6,7 +6,11 @@
 # MySQL, so two instances would fork any board that had a person on each.
 services:
   - type: web
-    name: colab-ai
+    # Must match the service Render actually created: it appends a suffix when
+    # the subdomain it wants is already taken, and a blueprint that names
+    # something else will try to create a second service instead of updating
+    # this one.
+    name: colab-ai-2112
     runtime: node
     plan: free
     region: singapore
