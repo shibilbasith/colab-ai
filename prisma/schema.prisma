@@ -1,0 +1,187 @@
+// The persistence layer for accounts, sessions and boards.
+//
+// Boards store their document as one JSON column rather than a row per
+// element: the wire protocol in src/state/protocol.ts already diffs at the
+// element level, so the database only ever needs to hold the settled result.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  viewer
+  commenter
+  editor
+  owner
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique @db.VarChar(320)
+  emailVerifiedAt DateTime?
+  /// Null for accounts that only ever signed in through Google.
+  passwordHash    String?   @db.VarChar(255)
+  name            String    @db.VarChar(120)
+  avatarUrl       String?   @db.VarChar(512)
+  /// Cursor colour, stable across sessions now that identity is persisted.
+  color           String    @db.VarChar(9)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  /// A cache of what the subscription below entitles them to, so the common
+  /// case — "may this person do X?" — is one row rather than a join. Only the
+  /// Stripe webhook writes it.
+  plan             Plan    @default(free)
+  /// Set the first time they reach checkout, and kept forever after: a
+  /// customer who resubscribes should land back on the same Stripe record.
+  stripeCustomerId String? @unique @db.VarChar(64)
+
+  oauthAccounts OAuthAccount[]
+  sessions      Session[]
+  ownedBoards   Board[]        @relation("BoardOwner")
+  memberships   BoardMember[]
+  subscription  Subscription?
+  aiUsage       AiUsage[]
+}
+
+model OAuthAccount {
+  id          String   @id @default(cuid())
+  userId      String
+  provider    String   @db.VarChar(20)
+  providerUid String   @db.VarChar(191)
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUid])
+  @@index([userId])
+}
+
+/// One row per refresh token. Rotated on every use, so a replayed token is
+/// detectable rather than merely expired.
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  /// sha256 of the opaque token; the token itself is never stored.
+  tokenHash String    @unique @db.Char(64)
+  userAgent String?   @db.VarChar(255)
+  ip        String?   @db.VarChar(45)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Board {
+  id      String @id @default(cuid())
+  name    String @db.VarChar(200)
+  ownerId String
+  /// { elements, comments } — the whole document.
+  doc     Json
+
+  /// The /join/<token> link. Rotating it invalidates every link handed out.
+  shareToken   String  @unique @db.VarChar(32)
+  /// What a person joining through the link is granted.
+  shareRole    Role    @default(editor)
+  shareEnabled Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner   User          @relation("BoardOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members BoardMember[]
+
+  @@index([ownerId])
+}
+
+model BoardMember {
+  boardId  String
+  userId   String
+  role     Role     @default(editor)
+  joinedAt DateTime @default(now())
+
+  board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([boardId, userId])
+  @@index([userId])
+}
+
+/**
+ * ------------------------------------------------------------------ *
+ * Billing.
+ * Stripe is the record of truth for money; these tables are the local
+ * projection of it that every request can read without a round trip. The
+ * webhook is what keeps them in step, so nothing here is ever written from
+ * a browser-initiated request.
+ * ------------------------------------------------------------------
+ */
+
+enum Plan {
+  free
+  pro
+}
+
+/// Mirrors Stripe's subscription statuses. Entitlement is decided from this
+/// in one place (server/billing/entitlements.ts), never inline.
+enum SubscriptionStatus {
+  incomplete
+  incomplete_expired
+  trialing
+  active
+  past_due
+  canceled
+  unpaid
+  paused
+}
+
+model Subscription {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  stripeSubscriptionId String             @unique @db.VarChar(64)
+  stripePriceId        String             @db.VarChar(64)
+  status               SubscriptionStatus
+  /// "month" or "year" — what the customer is actually being billed on.
+  interval             String             @db.VarChar(10)
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+/// One row per webhook delivery already applied. Stripe retries until it gets
+/// a 2xx, and a retried delivery must not be applied a second time.
+model StripeEvent {
+  id         String   @id @db.VarChar(64)
+  type       String   @db.VarChar(80)
+  receivedAt DateTime @default(now())
+}
+
+/// AI commands used, counted per calendar month. The month is the primary key
+/// alongside the user, so a new period starts by writing a new row rather
+/// than by anything having to reset the old one.
+model AiUsage {
+  userId    String
+  /// "2026-08", UTC.
+  period    String   @db.Char(7)
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, period])
+}

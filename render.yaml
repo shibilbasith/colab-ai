@@ -1,0 +1,36 @@
+# One service. The Fastify process serves the API, the collaboration socket and
+# the built client from the same origin, which is what keeps the session
+# cookies first-party and the CSRF check honest.
+#
+# It must stay at a single instance: rooms are held in memory and mirrored to
+# MySQL, so two instances would fork any board that had a person on each.
+services:
+  - type: web
+    name: colab-ai
+    runtime: node
+    plan: free
+    region: singapore
+    # --include=dev regardless of NODE_ENV: vite, typescript and the Prisma CLI
+    # are all build-time tools, and a production install would drop them.
+    buildCommand: npm ci --include=dev && npm run build && npx prisma migrate deploy
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      # Do not add NODE_ENV here — the start script sets it, and setting it for
+      # the build as well is what makes npm skip the tools the build needs.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: 'true'
+      - key: JWT_SECRET
+        generateValue: true
+      # The address people actually open. It decides the OAuth callback, the
+      # cookie's secure flag and which cross-origin writes are allowed.
+      - key: APP_ORIGIN
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

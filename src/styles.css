@@ -1,0 +1,672 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+
+  --color-ink-900: #14161a;
+  --color-ink-700: #33383f;
+  --color-ink-500: #6b7280;
+  --color-ink-400: #9aa1ab;
+  --color-ink-300: #c3c8ce;
+
+  --color-surface: #ffffff;
+  --color-canvas: #fbfbfd;
+  --color-shell: #f4f4f6;
+
+  --color-line: #e8e9ee;
+  --color-line-strong: #dcdee5;
+
+  --color-brand-50: #f2f1ff;
+  --color-brand-100: #e4e2ff;
+  --color-brand-400: #8b85f8;
+  --color-brand-500: #6b64ef;
+  --color-brand-600: #574fe0;
+
+  /* Text on an ink-900 surface: white in light, near-black in dark, because
+     ink-900 itself flips. */
+  --color-on-ink: #ffffff;
+
+  --shadow-island: 0 1px 2px rgba(16, 18, 27, 0.04), 0 8px 24px -6px rgba(16, 18, 27, 0.12);
+  --shadow-card: 0 1px 2px rgba(16, 18, 27, 0.05), 0 2px 8px -2px rgba(16, 18, 27, 0.06);
+  --shadow-lift: 0 12px 40px -8px rgba(16, 18, 27, 0.18);
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ *
+ * Dark theme.
+ *
+ * Only the token values change; every component is written against the
+ * tokens, so nothing below this block needs a dark variant of its own.
+ * The media query is guarded so an explicit light choice still beats an
+ * OS set to dark, and the [data-theme] rules win in both directions.
+ * ------------------------------------------------------------------ */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --color-ink-900: #eceef4;
+    --color-ink-700: #c3c9d6;
+    --color-ink-500: #99a1b1;
+    --color-ink-400: #767e8d;
+    --color-ink-300: #565d6b;
+
+    --color-surface: #1b1d23;
+    --color-canvas: #14161a;
+    --color-shell: #111317;
+
+    --color-line: #2b2f38;
+    --color-line-strong: #3a3f4b;
+
+    --color-brand-50: #1e1f31;
+    --color-brand-100: #2a2b45;
+    --color-brand-400: #a19bff;
+    --color-brand-500: #8b84f7;
+    --color-brand-600: #a6a0ff;
+    --color-on-ink: #14161a;
+    --island-opacity: 95%;
+
+    --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -6px rgba(0, 0, 0, 0.6);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+    --shadow-lift: 0 12px 40px -8px rgba(0, 0, 0, 0.7);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-ink-900: #eceef4;
+  --color-ink-700: #c3c9d6;
+  --color-ink-500: #99a1b1;
+  --color-ink-400: #767e8d;
+  --color-ink-300: #565d6b;
+
+  --color-surface: #1b1d23;
+  --color-canvas: #14161a;
+  --color-shell: #111317;
+
+  --color-line: #2b2f38;
+  --color-line-strong: #3a3f4b;
+
+  --color-brand-50: #1e1f31;
+  --color-brand-100: #2a2b45;
+  --color-brand-400: #a19bff;
+  --color-brand-500: #8b84f7;
+  --color-brand-600: #a6a0ff;
+  --color-on-ink: #14161a;
+  --island-opacity: 95%;
+
+  --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -6px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+  --shadow-lift: 0 12px 40px -8px rgba(0, 0, 0, 0.7);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-shell);
+  color: var(--color-ink-900);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Numeric UI should never shift width as digits change. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.hand {
+  font-family: var(--font-hand);
+  letter-spacing: 0.2px;
+}
+
+/* --------------------------- floating chrome --------------------------- */
+
+.island {
+  background: color-mix(in srgb, var(--color-surface) var(--island-opacity, 88%), transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-island);
+  border-radius: 14px;
+}
+
+/* A menu is read, not looked through: rows of text over live canvas need an
+   opaque ground, so panels opt out of the frost the toolbars rely on. */
+.island-solid {
+  background: var(--color-surface);
+}
+
+.tool-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--color-ink-700);
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.tool-btn:hover {
+  background: var(--color-brand-50);
+  color: var(--color-brand-600);
+}
+
+.tool-btn:active {
+  transform: scale(0.94);
+}
+
+.tool-btn[data-active='true'] {
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+/* A group button owns a menu — the corner notch is the tell. */
+.tool-btn[data-menu]::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 0;
+  height: 0;
+  border-left: 3.5px solid transparent;
+  border-bottom: 3.5px solid currentColor;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.tool-btn[data-menu][data-active='true']::after {
+  opacity: 0.75;
+}
+
+/* Menus fly up out of the bottom-docked toolbar. */
+.tool-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 212px;
+  padding: 6px;
+  z-index: 35;
+}
+
+/* The block picker carries two lines per row, so it runs wider. */
+.tool-menu-wide {
+  width: 264px;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 8px;
+  color: var(--color-ink-700);
+  font-size: 12.5px;
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.menu-row:hover {
+  background: var(--color-brand-50);
+  color: var(--color-brand-600);
+}
+
+.menu-row[data-active='true'] {
+  background: var(--color-brand-50);
+  color: var(--color-brand-600);
+  font-weight: 600;
+}
+
+.menu-row-key {
+  flex-shrink: 0;
+  color: var(--color-ink-400);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.menu-row[data-active='true'] .menu-row-key {
+  color: var(--color-brand-400);
+}
+
+/* The AI entry point lives in the toolbar, next to the tools. */
+.ai-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-brand-600);
+  background: var(--color-brand-50);
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.ai-btn:hover {
+  background: var(--color-brand-100);
+}
+
+.ai-btn:active {
+  transform: scale(0.96);
+}
+
+.ai-btn[data-active='true'] {
+  background: var(--color-brand-500);
+  color: #fff;
+}
+
+/* Hover tip: the tool name plus the letter that picks it. Sits above the
+   bottom-docked toolbar so it never runs off the edge of the screen. */
+.tool-tip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-island);
+  color: var(--color-ink-700);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+  z-index: 40;
+}
+
+.tool-btn:hover .tool-tip,
+.tool-btn:focus-visible .tool-tip,
+.ai-btn:hover .tool-tip,
+.ai-btn:focus-visible .tool-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* The Ask AI panel already says what the button does — drop its tip. */
+.ai-btn[data-active='true'] .tool-tip {
+  display: none;
+}
+
+.tool-tip-key {
+  display: grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 4px;
+  border: 1px solid var(--color-line);
+  background: var(--color-shell);
+  color: var(--color-ink-500);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  transition: transform 110ms ease;
+}
+
+.swatch:hover {
+  transform: scale(1.08);
+}
+
+.swatch[data-active='true'] {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.seg {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--color-ink-500);
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.seg:hover {
+  background: var(--color-shell);
+  color: var(--color-ink-900);
+}
+
+.seg[data-active='true'] {
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+/* --------------------------- appearance menu --------------------------- */
+
+/* Section caption inside a menu island. */
+.menu-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--color-ink-400);
+}
+
+/* Segmented control: a recessed track with one raised tile marking the
+   choice. The lift does the work a heavy fill used to do, so the control
+   reads at a glance without shouting over the rows beneath it. */
+.seg-track {
+  display: grid;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--color-shell);
+  border: 1px solid var(--color-line);
+}
+
+.seg-tile {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  padding: 8px 2px 7px;
+  border-radius: 7px;
+  color: var(--color-ink-500);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.seg-tile:hover {
+  color: var(--color-ink-900);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+}
+
+.seg-tile[data-active='true'] {
+  background: var(--color-surface);
+  color: var(--color-brand-600);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+/* Keycap chip, same language as the toolbar tooltip's key. */
+.kbd {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 5px;
+  border: 1px solid var(--color-line);
+  background: var(--color-shell);
+  color: var(--color-ink-400);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* -------------------------------- billing ------------------------------ */
+
+/* The one surface in the app allowed to raise its voice. It borrows the
+   sweep the AI button already uses while it thinks, because Premium is
+   mostly a way of buying that button. */
+.premium-wash {
+  background: linear-gradient(135deg, var(--color-brand-600) 0%, var(--color-brand-500) 42%, #d946a6 100%);
+}
+
+/* The plan chip in the header: gradient text on a tinted ground, so it reads
+   as a badge rather than as a second call to action. */
+.premium-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-brand-500) 32%, transparent);
+  background: color-mix(in srgb, var(--color-brand-500) 12%, transparent);
+  color: var(--color-brand-600);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* A dimmed sheet behind a dialog. Blurred rather than merely darkened: the
+   board underneath stays recognisable without competing for attention. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, #0b0c10 55%, transparent);
+  backdrop-filter: blur(3px);
+  animation: fade-in 160ms ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* One row of what a plan includes. */
+.plan-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-ink-700);
+}
+
+.plan-tick {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-brand-500) 14%, transparent);
+  color: var(--color-brand-600);
+}
+
+/* Usage bar — boards used against the plan's ceiling. */
+.meter {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-brand-500);
+  transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Nothing left in the allowance: say so in the colour of a wall, not a warning. */
+.meter-fill[data-full='true'] {
+  background: #f43f5e;
+}
+
+/* ------------------------------ scrollbars ----------------------------- */
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* --------------------------- canvas elements --------------------------- */
+
+.block-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.sticky-note {
+  border-radius: 3px;
+  box-shadow:
+    0 1px 1px rgba(16, 18, 27, 0.06),
+    0 6px 14px -6px rgba(16, 18, 27, 0.22);
+}
+
+/* The little curled corner that makes paper read as paper. */
+:root[data-theme='dark'] .sticky-note {
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.5),
+    0 6px 16px -6px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .sticky-note {
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.5),
+      0 6px 16px -6px rgba(0, 0, 0, 0.7);
+  }
+}
+
+.sticky-note::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.07) 50%);
+  border-bottom-right-radius: 3px;
+}
+
+.erasing {
+  opacity: 0.25 !important;
+  filter: grayscale(1);
+}
+
+@keyframes cursor-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.cursor-pop {
+  animation: cursor-pop 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(107, 100, 239, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(107, 100, 239, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(107, 100, 239, 0);
+  }
+}
+
+.pulse-ring {
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.ai-thinking {
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-500) 0%,
+    var(--color-brand-400) 30%,
+    #ec4899 60%,
+    var(--color-brand-500) 100%
+  );
+  background-size: 400px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+textarea.bare {
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
