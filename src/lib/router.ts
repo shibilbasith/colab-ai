@@ -44,6 +44,9 @@ if (typeof window !== 'undefined') window.addEventListener('popstate', emit)
 export function navigate(path: string, { replace = false } = {}) {
   if (path === current) return
   history[replace ? 'replaceState' : 'pushState'](null, '', path)
+  // The landing page is the one screen tall enough to be scrolled; arriving
+  // at a new route halfway down the last one is never what was meant.
+  if (typeof window !== 'undefined') window.scrollTo(0, 0)
   emit()
 }
 

@@ -14,6 +14,7 @@ import { AiBar } from './ui/AiBar'
 import { AuthScreen } from './ui/auth/AuthScreen'
 import { UpgradeDialog } from './ui/billing/UpgradeDialog'
 import { Home } from './ui/home/Home'
+import { Landing } from './ui/landing/Landing'
 import { markOpened } from './ui/home/prefs'
 import { RightRail } from './ui/RightRail'
 import { Scene } from './ui/Scene'
@@ -46,11 +47,12 @@ export default function App() {
   if (status === 'anon') {
     if (route.name === 'signup') return <AuthScreen mode="signup" next={route.next} />
     if (route.name === 'login') return <AuthScreen mode="login" next={route.next} />
-    // Someone who arrived at the root has nothing to come back to and most
-    // likely has no account yet; someone deep-linked to a board does, or was
-    // sent there by /join, so sign-in is the better first offer. Either screen
-    // swaps to the other in one click, carrying `next` with it.
-    if (route.name === 'boards') return <AuthScreen mode="signup" next="/" />
+    // Someone who arrived at the root is a visitor, not a locked-out user, so
+    // the root is the landing page. Someone deep-linked to a board has an
+    // account, or was sent there by /join, so sign-in is the better first
+    // offer there. Either screen swaps to the other in one click, carrying
+    // `next` with it.
+    if (route.name === 'boards') return <Landing />
     return <AuthScreen mode="login" next={currentPath()} />
   }
 

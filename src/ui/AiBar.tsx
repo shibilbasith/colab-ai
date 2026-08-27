@@ -236,7 +236,7 @@ function LockedBar({
   return (
     <div className="pointer-events-none absolute bottom-[96px] left-1/2 z-30 w-[min(660px,calc(100vw-320px))] -translate-x-1/2">
       <div className="island rise pointer-events-auto overflow-hidden" data-interactive>
-        <div className="premium-wash flex items-center gap-2 px-3.5 py-2 text-white">
+        <div className="premium-wash flex items-center gap-2 px-3.5 py-2">
           {plan ? <IconCrown size={13} /> : <IconSparkle size={13} />}
           <span className="text-[11.5px] font-semibold tracking-wide uppercase">
             {plan ? 'Premium feature' : 'Monthly allowance used'}
@@ -269,7 +269,7 @@ function LockedBar({
                     void loadBilling(true)
                     openUpgrade(lock.message)
                   }}
-                  className="premium-wash flex items-center gap-1.5 rounded-lg px-3 py-[7px] text-[12px] font-semibold text-white transition hover:brightness-[1.06]"
+                  className="premium-wash flex items-center gap-1.5 rounded-lg px-3 py-[7px] text-[12px] font-semibold transition"
                 >
                   <IconCrown size={13} />
                   See Premium

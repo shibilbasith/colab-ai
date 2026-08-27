@@ -62,7 +62,7 @@ export function PlanMeter() {
 
       <button
         onClick={() => openUpgrade()}
-        className="premium-wash mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg py-[7px] text-[11.5px] font-semibold text-white transition hover:brightness-[1.06]"
+        className="premium-wash mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg py-[7px] text-[11.5px] font-semibold transition"
       >
         <IconCrown size={13} />
         Upgrade to Premium

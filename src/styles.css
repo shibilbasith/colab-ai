@@ -414,8 +414,9 @@ body {
 
 /* Keycap chip, same language as the toolbar tooltip's key. */
 .kbd {
-  display: grid;
+  display: inline-grid;
   place-items: center;
+  vertical-align: -0.2em;
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
@@ -431,11 +432,30 @@ body {
 
 /* -------------------------------- billing ------------------------------ */
 
-/* The one surface in the app allowed to raise its voice. It borrows the
-   sweep the AI button already uses while it thinks, because Premium is
-   mostly a way of buying that button. */
+/* The one surface in the app allowed to raise its voice — and it raises it
+   by going flat ink rather than by adding a colour. Ink-900 flips with the
+   theme, so this is black on a light screen and near-white on a dark one,
+   the same inversion the primary call to action makes. */
 .premium-wash {
-  background: linear-gradient(135deg, var(--color-brand-600) 0%, var(--color-brand-500) 42%, #d946a6 100%);
+  background: var(--color-ink-900);
+  color: var(--color-on-ink);
+}
+
+/* Hover only where the wash is something you can press; the header strips
+   that use it are not. It softens rather than shifting hue, because the
+   whole point of the surface is that it is one colour. */
+.premium-wash:is(button, a):hover {
+  background: var(--color-ink-700);
+}
+
+/* Tints *on* the wash. They follow the foreground rather than assuming a
+   dark ground, so they survive the theme flipping underneath them. */
+.on-wash-tint {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.on-wash-dim {
+  color: color-mix(in srgb, currentColor 68%, transparent);
 }
 
 /* The plan chip in the header: gradient text on a tinted ground, so it reads
@@ -495,8 +515,8 @@ body {
   height: 17px;
   margin-top: 1px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-brand-500) 14%, transparent);
-  color: var(--color-brand-600);
+  background: var(--color-ink-900);
+  color: var(--color-on-ink);
 }
 
 /* Usage bar — boards used against the plan's ceiling. */
@@ -669,4 +689,200 @@ textarea.bare {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ================================================================== *
+ * The landing page.
+ *
+ * It is built out of the same tokens, the same islands and the same
+ * hand as the board, because the promise it makes is that the product
+ * looks like this. Nothing below is used by the app itself.
+ * ================================================================== */
+
+/* --------------------------------- ink --------------------------------- */
+
+/* A stroke draws itself. `pathLength="1"` normalises every path so one
+   dash rule covers a 12px tick and a 900px arrow alike. */
+/* `--ink-len` is the stroke's length on screen, measured by the component —
+   see the note in Ink.tsx for why the path's own coordinates will not do. */
+.ink path {
+  stroke-dasharray: var(--ink-len, 5000px);
+  stroke-dashoffset: var(--ink-len, 5000px);
+}
+
+.ink[data-drawn='true'] path {
+  animation: ink-draw var(--ink-dur, 700ms) cubic-bezier(0.4, 0.06, 0.2, 1) forwards;
+  animation-delay: var(--ink-delay, 0ms);
+}
+
+/* Ink that was never meant to animate — decoration already on the page. */
+.ink[data-drawn='static'] path {
+  stroke-dashoffset: 0;
+}
+
+@keyframes ink-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ------------------------------- reveal -------------------------------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.reveal[data-shown='true'] {
+  animation: reveal 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------ the sheet ------------------------------ */
+
+/* The dot lattice the canvas uses, at canvas density, faded at the edges
+   so a section sits on paper rather than on graph paper. */
+.lattice {
+  background-image: radial-gradient(circle at 1px 1px, var(--color-line-strong) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.lattice-fade {
+  mask-image: radial-gradient(ellipse 65% 55% at 50% 45%, #000 15%, transparent 72%);
+}
+
+/* Type set at display size wants tighter tracking than the UI does. */
+.display {
+  font-weight: 640;
+  letter-spacing: -0.038em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+.lede {
+  text-wrap: pretty;
+}
+
+/* ------------------------- a board, in miniature ------------------------ */
+
+/* Peer cursors on the hero drift on a long, lazy loop, so the board reads
+   as inhabited without anything appearing to demand attention. */
+@keyframes drift-a {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(38px, -22px); }
+  62% { transform: translate(12px, 26px); }
+}
+
+@keyframes drift-b {
+  0%, 100% { transform: translate(0, 0); }
+  35% { transform: translate(-30px, 18px); }
+  70% { transform: translate(-8px, -24px); }
+}
+
+.drift-a { animation: drift-a 17s ease-in-out infinite; }
+.drift-b { animation: drift-b 21s ease-in-out infinite; }
+
+/* The caret in the replica command bar. */
+@keyframes caret {
+  0%, 45% { opacity: 1; }
+  55%, 100% { opacity: 0; }
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.05em;
+  vertical-align: -0.16em;
+  background: var(--color-brand-500);
+  animation: caret 1.1s steps(1) infinite;
+}
+
+/* A tile in the feature grid: a card that lifts a little when approached. */
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.tile:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--color-line-strong);
+}
+
+/* The primary call to action, everywhere it appears. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 13px;
+  background: var(--color-ink-900);
+  color: var(--color-on-ink);
+  padding: 13px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.cta:hover {
+  background: var(--color-brand-500);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.cta:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 13px;
+  padding: 13px 18px;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--color-ink-700);
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.cta-ghost:hover {
+  color: var(--color-ink-900);
+  background: color-mix(in srgb, var(--color-ink-900) 6%, transparent);
+}
+
+/* Motion is decoration here; a reader who has asked for less gets the page
+   already drawn rather than a page that never finishes drawing. */
+@media (prefers-reduced-motion: reduce) {
+  .ink path { stroke-dashoffset: 0; }
+  .reveal { opacity: 1; transform: none; }
+  .drift-a, .drift-b, .caret { animation: none; }
+}
+
+/* Filled ink cannot be dashed into existence, so it is wiped in instead —
+   left to right, at the speed of the hand that drew it. */
+.wipe {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 900ms cubic-bezier(0.4, 0.06, 0.2, 1);
+}
+
+.wipe[data-shown='true'] {
+  clip-path: inset(0 -2% 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe { clip-path: none; transition: none; }
 }

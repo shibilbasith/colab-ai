@@ -67,9 +67,9 @@ export function UpgradeDialog() {
       <div className="island island-solid rise thin-scroll max-h-[calc(100vh-40px)] w-[min(880px,100%)] overflow-y-auto p-0">
         <div className="grid md:grid-cols-[1.05fr_1fr]">
           {/* ------------------------- the pitch ------------------------- */}
-          <section className="premium-wash relative flex flex-col justify-between gap-6 rounded-t-[13px] p-6 text-white md:rounded-tr-none md:rounded-bl-[13px] md:p-7">
+          <section className="premium-wash relative flex flex-col justify-between gap-6 rounded-t-[13px] p-6 md:rounded-tr-none md:rounded-bl-[13px] md:p-7">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase">
+              <span className="on-wash-tint inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase">
                 <IconCrown size={12} />
                 Premium
               </span>
@@ -79,7 +79,7 @@ export function UpgradeDialog() {
               </h2>
 
               {reason && !alreadyPro && (
-                <p className="mt-3 rounded-xl bg-white/15 px-3.5 py-2.5 text-[12.5px] leading-relaxed">
+                <p className="on-wash-tint mt-3 rounded-xl px-3.5 py-2.5 text-[12.5px] leading-relaxed">
                   {reason}
                 </p>
               )}
@@ -88,7 +88,7 @@ export function UpgradeDialog() {
             <ul className="flex flex-col gap-2.5">
               {(pro?.features ?? []).map((feature) => (
                 <li key={feature} className="flex items-start gap-2.5 text-[12.5px] leading-snug">
-                  <span className="mt-[1px] grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full bg-white/22">
+                  <span className="on-wash-tint mt-[1px] grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full">
                     <IconCheck size={11} />
                   </span>
                   {feature}
@@ -96,7 +96,7 @@ export function UpgradeDialog() {
               ))}
             </ul>
 
-            <p className="text-[11px] leading-relaxed text-white/70">
+            <p className="on-wash-dim text-[11px] leading-relaxed">
               Cancel any time from the billing portal. Your boards stay yours either way — a
               lapsed plan locks the AI bar and new boards, never the work already on them.
             </p>
@@ -157,7 +157,7 @@ export function UpgradeDialog() {
                 <button
                   onClick={() => void checkout(interval)}
                   disabled={redirecting !== null || summary?.configured === false}
-                  className="premium-wash mt-5 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[13.5px] font-semibold text-white shadow-[var(--shadow-card)] transition hover:brightness-[1.06] disabled:opacity-55"
+                  className="premium-wash mt-5 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[13.5px] font-semibold shadow-[var(--shadow-card)] transition disabled:opacity-55"
                 >
                   <IconCrown size={15} />
                   {redirecting === interval ? 'Opening checkout…' : 'Upgrade to Premium'}
