@@ -3,7 +3,7 @@
 # cookies first-party and the CSRF check honest.
 #
 # It must stay at a single instance: rooms are held in memory and mirrored to
-# MySQL, so two instances would fork any board that had a person on each.
+# PostgreSQL, so two instances would fork any board that had a person on each.
 services:
   - type: web
     # Must match the service Render actually created: it appends a suffix when
@@ -24,8 +24,6 @@ services:
       # the build as well is what makes npm skip the tools the build needs.
       - key: DATABASE_URL
         sync: false
-      - key: DATABASE_SSL
-        value: 'true'
       - key: JWT_SECRET
         generateValue: true
       # The address people actually open. It decides the OAuth callback, the

@@ -39,10 +39,10 @@ db_url=$(grep -m1 '^DATABASE_URL=' .env | cut -d= -f2- | tr -d '"'"'")
 db_hostport=$(sed -E 's#^[a-z]+://[^@]*@([^/?]+).*#\1#' <<<"$db_url")
 db_host=${db_hostport%%:*}
 db_port=${db_hostport##*:}
-[ "$db_port" = "$db_host" ] && db_port=3306
+[ "$db_port" = "$db_host" ] && db_port=5432
 
 if ! timeout 3 bash -c "cat < /dev/null > /dev/tcp/$db_host/$db_port" 2>/dev/null; then
-  die "No MySQL listening on $db_host:$db_port — start it first (e.g. sudo systemctl start mysql)"
+  die "No PostgreSQL listening on $db_host:$db_port — start it first (e.g. sudo systemctl start postgresql)"
 fi
 
 # Prisma client is generated on postinstall, but regenerate if the schema moved.

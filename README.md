@@ -7,7 +7,8 @@ in one thread.
 
 ## Getting started
 
-You need Node 22+ and a MySQL 8 server.
+You need Node 22+ and a PostgreSQL database — a local server, or a free
+[Neon](https://neon.tech) project.
 
 ```bash
 npm install
@@ -17,7 +18,7 @@ cp .env.example .env
 Create the database and point `DATABASE_URL` at it:
 
 ```sql
-CREATE DATABASE colab_ai CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE colab_ai;
 ```
 
 Generate a signing secret for `JWT_SECRET`:
@@ -60,9 +61,10 @@ each.
 [`render.yaml`](render.yaml) describes that service for Render's free tier.
 Point Render at the repository, and supply the values marked `sync: false`:
 
-- `DATABASE_URL` — a hosted MySQL 8. Append
-  `?sslaccept=accept_invalid_certs` so `prisma migrate` negotiates TLS too, and
-  leave `DATABASE_SSL=true` for the app's own pool.
+- `DATABASE_URL` — a hosted PostgreSQL, such as a free Neon project. Use the
+  **direct** connection string (not the `-pooler` one), ending in
+  `?sslmode=require`: `prisma migrate` needs a direct connection, and the
+  server keeps its own pool anyway.
 - `APP_ORIGIN` — the address people will open, with the scheme. This one value
   decides the Google callback URI, whether the session cookies are marked
   `secure`, and which cross-origin writes are allowed, so it has to be right.
@@ -146,7 +148,7 @@ handed out so far without changing the URL the existing members bookmarked.
   with z-order as a plain id list. Two people editing different blocks at the
   same moment do not overwrite each other.
 - **The server holds the board.** It lives in memory per room and is written
-  back to MySQL on a debounce, plus a flush when the last person leaves and on
+  back to PostgreSQL on a debounce, plus a flush when the last person leaves and on
   shutdown. Someone joining late gets the room as it stands.
 - **Dropouts are visible and survivable.** A pill in the header shows the link
   state and the client reconnects with backoff; the server pings every 15s and
@@ -300,7 +302,7 @@ src/
 server/
   index.ts              Fastify: plugins, CSRF origin check, graceful stop
   env.ts                validated once at boot
-  db.ts                 Prisma, through the mariadb driver adapter
+  db.ts                 Prisma, through the node-postgres driver adapter
   auth/
     routes.ts           signup · login · refresh · logout · me
     google.ts           authorization-code flow, secret never leaves here
@@ -316,7 +318,7 @@ server/
     stripe.ts           lazy client, price lookup, the raw-body declaration
     sync.ts             a Stripe subscription, projected onto our tables
     routes.ts           summary · checkout · portal · the signed webhook
-  sync/server.ts        rooms per board, authed upgrade, MySQL write-behind
+  sync/server.ts        rooms per board, authed upgrade, PostgreSQL write-behind
   ai/routes.ts          the Messages API route, behind a session and a plan
   opsSchema.ts          the tool schema Claude fills in
 prisma/

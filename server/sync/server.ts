@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------ *
  * The collaboration server.
  *
- * One room per board, held in memory and mirrored to MySQL, relaying
+ * One room per board, held in memory and mirrored to PostgreSQL, relaying
  * element-level deltas between everyone connected to that board.
  *
  * Two things are decided here and nowhere else:

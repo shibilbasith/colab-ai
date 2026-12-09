@@ -15,16 +15,6 @@ export const env = {
   databaseUrl: required('DATABASE_URL'),
   jwtSecret: required('JWT_SECRET'),
 
-  /**
-   * A local MySQL on the same machine needs no TLS; a hosted one insists on
-   * it. `ca` is the provider's certificate if they hand you one — without it
-   * the connection is still encrypted, just unverified. See db.ts.
-   */
-  database: {
-    ssl: process.env.DATABASE_SSL === 'true',
-    ca: process.env.DATABASE_CA || null,
-  },
-
   appOrigin: process.env.APP_ORIGIN || 'http://localhost:5173',
   port: Number(process.env.PORT || 3001),
   production: process.env.NODE_ENV === 'production',

@@ -35,13 +35,22 @@ export async function searchRoutes(app: FastifyInstance) {
 
       await backfill(userId)
 
-      // Name or words; the collation makes both case- and accent-blind.
-      // `contains` becomes LIKE '%q%' as given, so a typed % or _ would be a
+      // Name or words, case-blind: `mode: 'insensitive'` makes `contains`
+      // ILIKE '%q%', since PostgreSQL compares text case-sensitively by
+      // default. The pattern is used as given, so a typed % or _ would be a
       // wildcard — "%%" would match every board. Escaped, they are just text.
       const literal = q.replace(/[\\%_]/g, '\\$&')
       const boards = await db.board.findMany({
         where: {
-          AND: [reachable(userId), { OR: [{ name: { contains: literal } }, { searchText: { contains: literal } }] }],
+          AND: [
+            reachable(userId),
+            {
+              OR: [
+                { name: { contains: literal, mode: 'insensitive' } },
+                { searchText: { contains: literal, mode: 'insensitive' } },
+              ],
+            },
+          ],
         },
         select: { id: true, name: true, searchText: true },
         orderBy: { updatedAt: 'desc' },

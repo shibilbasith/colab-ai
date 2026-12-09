@@ -9,7 +9,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 enum Role {
@@ -101,7 +101,7 @@ model Board {
   /// The board's words as plain text, one line per thing that holds them
   /// ("kind<TAB>id<TAB>text"), for search. Written whenever the room saves;
   /// null for a board saved before search existed, filled on first search.
-  searchText   String? @db.MediumText
+  searchText   String? @db.Text
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
