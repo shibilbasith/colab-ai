@@ -12,6 +12,7 @@ import { useStore } from '../../state/store'
 import { PlanChip } from '../billing/PlanChip'
 import { IconMoon, IconPlus, IconSignOut, IconSun, IconSystem } from '../Icons'
 import { Avatar } from './Avatar'
+import { Inbox } from './Inbox'
 import { MenuItem, MenuPanel, useDismiss } from './Menu'
 
 const THEMES: { value: Theme; label: string; icon: React.ReactNode }[] = [
@@ -25,7 +26,7 @@ export function HomeHeader({ onCreate, creating }: { onCreate: () => void; creat
     <header className="flex h-[58px] shrink-0 items-center justify-between gap-4 border-b border-[var(--color-line)] bg-[var(--color-surface)] px-5">
       <div className="flex items-center gap-3">
         <span className="text-[19px] font-bold tracking-[-0.02em] text-[var(--color-ink-900)]">
-          colab<span className="text-[var(--color-brand-500)]">.ai</span>
+          colab<span className="text-[var(--color-brand-text)]">.ai</span>
         </span>
         <PlanChip />
       </div>
@@ -34,12 +35,13 @@ export function HomeHeader({ onCreate, creating }: { onCreate: () => void; creat
         <button
           onClick={onCreate}
           disabled={creating}
-          className="flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-500)] px-3.5 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[var(--color-brand-600)] disabled:opacity-60"
+          className="flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-500)] px-3.5 py-2 text-[12.5px] font-semibold text-[var(--color-on-brand)] transition hover:bg-[var(--color-brand-600)] disabled:opacity-60"
         >
           <IconPlus size={15} />
           {creating ? 'Creating…' : 'New board'}
         </button>
 
+        <Inbox />
         <AccountMenu />
       </div>
     </header>
@@ -84,20 +86,23 @@ function AccountMenu() {
 
           <div className="my-1.5 h-px bg-[var(--color-line)]" />
 
-          <p className="menu-label px-2 pb-1.5">Appearance</p>
-          <div className="seg-track mb-1.5" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>
-            {THEMES.map((option) => (
-              <button
-                key={option.value}
-                className="seg-tile"
-                data-active={theme === option.value}
-                aria-pressed={theme === option.value}
-                onClick={() => setTheme(option.value)}
-              >
-                {option.icon}
-                {option.label}
-              </button>
-            ))}
+          <div className="setting-row">
+            <span className="setting-row-label">Theme</span>
+            <div className="icon-seg" role="group" aria-label="Theme">
+              {THEMES.map((option) => (
+                <button
+                  key={option.value}
+                  className="icon-seg-btn"
+                  data-active={theme === option.value}
+                  aria-pressed={theme === option.value}
+                  aria-label={option.label}
+                  title={option.label}
+                  onClick={() => setTheme(option.value)}
+                >
+                  {option.icon}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="my-1.5 h-px bg-[var(--color-line)]" />

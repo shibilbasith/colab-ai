@@ -20,7 +20,12 @@ export interface Interpretation {
 }
 
 const CHART_WORDS: [RegExp, ChartKind][] = [
-  [/\b(donut|doughnut|pie|breakdown|split|mix|share)\b/, 'donut'],
+  [/\b(radar|spider|web chart)\b/, 'radar'],
+  [/\b(funnel|conversion|stages)\b/, 'funnel'],
+  [/\b(scatter|dot plot|points only)\b/, 'scatter'],
+  [/\b(horizontal|sideways|ranked|leaderboard)\b/, 'hbar'],
+  [/\b(pie)\b/, 'pie'],
+  [/\b(donut|doughnut|breakdown|split|mix|share)\b/, 'donut'],
   [/\b(gauge|dial|ring|progress|percentage of)\b/, 'gauge'],
   [/\b(area)\b/, 'area'],
   [/\b(line|trend|over time|trajectory)\b/, 'line'],

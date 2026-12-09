@@ -24,6 +24,7 @@ export default defineConfig({
       '/api': { target: API, xfwd: true },
       // The join link is a server redirect, not a client route.
       '/join': { target: API, xfwd: true },
+      '/team/join': { target: API, xfwd: true },
       '/colab-sync': { target: API, ws: true, xfwd: true },
     },
   },

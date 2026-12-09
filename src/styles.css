@@ -4,32 +4,47 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-hand: 'Caveat', 'Segoe Print', cursive;
 
-  --color-ink-900: #14161a;
-  --color-ink-700: #33383f;
-  --color-ink-500: #6b7280;
-  --color-ink-400: #9aa1ab;
-  --color-ink-300: #c3c8ce;
+  --color-ink-900: #191714;
+  --color-ink-700: #3c3832;
+  --color-ink-500: #726d63;
+  --color-ink-400: #9b9689;
+  --color-ink-300: #c8c3b7;
 
   --color-surface: #ffffff;
-  --color-canvas: #fbfbfd;
-  --color-shell: #f4f4f6;
+  --color-canvas: #fdfcfa;
+  --color-shell: #faf9f5;
 
-  --color-line: #e8e9ee;
-  --color-line-strong: #dcdee5;
+  --color-line: #ecebe3;
+  --color-line-strong: #dedbcf;
 
-  --color-brand-50: #f2f1ff;
-  --color-brand-100: #e4e2ff;
-  --color-brand-400: #8b85f8;
-  --color-brand-500: #6b64ef;
-  --color-brand-600: #574fe0;
+  --color-brand-50: #fff8df;
+  --color-brand-100: #ffeeb0;
+  --color-brand-400: #ffdc45;
+  --color-brand-500: #ffce00;
+  --color-brand-600: #ffce00;
+  /* Brand-coloured *text* — small labels, links, the ".ai", checkmarks. The
+     brand yellow is 1.4:1 on the light grounds and vanishes at these sizes,
+     so light mode reads it as a deep gold of the same hue (5:1 or better on
+     cream, white and the brand tints). Big marks and fills keep #FFCE00.
+     On the dark ground the yellow itself already reads, so dark keeps it. */
+  --color-brand-text: #7f6000;
 
-  /* Text on an ink-900 surface: white in light, near-black in dark, because
+  /* Text on an ink-900 surface: paper in light, near-black in dark, because
      ink-900 itself flips. */
   --color-on-ink: #ffffff;
 
-  --shadow-island: 0 1px 2px rgba(16, 18, 27, 0.04), 0 8px 24px -6px rgba(16, 18, 27, 0.12);
-  --shadow-card: 0 1px 2px rgba(16, 18, 27, 0.05), 0 2px 8px -2px rgba(16, 18, 27, 0.06);
-  --shadow-lift: 0 12px 40px -8px rgba(16, 18, 27, 0.18);
+  /* Text and icons on a brand fill — a primary button, the selected tool. The
+     brand is a yellow in both themes, so unlike --color-on-ink it does not
+     flip. */
+  --color-on-brand: #191714;
+
+  /* Ink on a brand *tint* — the active row in a tool flyout. Unlike a solid
+     brand fill the tint follows the theme, so this one flips with it. */
+  --color-on-brand-tint: #191714;
+
+  --shadow-island: 0 1px 2px rgba(33, 30, 20, 0.05), 0 8px 24px -6px rgba(33, 30, 20, 0.13);
+  --shadow-card: 0 1px 2px rgba(33, 30, 20, 0.06), 0 2px 8px -2px rgba(33, 30, 20, 0.07);
+  --shadow-lift: 0 12px 40px -8px rgba(33, 30, 20, 0.2);
 }
 
 :root {
@@ -49,25 +64,27 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --color-ink-900: #eceef4;
-    --color-ink-700: #c3c9d6;
-    --color-ink-500: #99a1b1;
-    --color-ink-400: #767e8d;
-    --color-ink-300: #565d6b;
+    --color-ink-900: #f2f0ea;
+    --color-ink-700: #cfcbc1;
+    --color-ink-500: #a29d92;
+    --color-ink-400: #7d786e;
+    --color-ink-300: #5a564e;
 
-    --color-surface: #1b1d23;
-    --color-canvas: #14161a;
-    --color-shell: #111317;
+    --color-surface: #211f1b;
+    --color-canvas: #191714;
+    --color-shell: #131210;
 
-    --color-line: #2b2f38;
-    --color-line-strong: #3a3f4b;
+    --color-line: #322f29;
+    --color-line-strong: #443f37;
 
-    --color-brand-50: #1e1f31;
-    --color-brand-100: #2a2b45;
-    --color-brand-400: #a19bff;
-    --color-brand-500: #8b84f7;
-    --color-brand-600: #a6a0ff;
-    --color-on-ink: #14161a;
+    --color-brand-50: #2e2610;
+    --color-brand-100: #3f3414;
+    --color-brand-400: #ffdc45;
+    --color-brand-500: #ffce00;
+    --color-brand-600: #ffce00;
+    --color-brand-text: #ffce00;
+    --color-on-ink: #191714;
+    --color-on-brand-tint: #f2f0ea;
     --island-opacity: 95%;
 
     --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -6px rgba(0, 0, 0, 0.6);
@@ -79,25 +96,27 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-ink-900: #eceef4;
-  --color-ink-700: #c3c9d6;
-  --color-ink-500: #99a1b1;
-  --color-ink-400: #767e8d;
-  --color-ink-300: #565d6b;
+  --color-ink-900: #f2f0ea;
+  --color-ink-700: #cfcbc1;
+  --color-ink-500: #a29d92;
+  --color-ink-400: #7d786e;
+  --color-ink-300: #5a564e;
 
-  --color-surface: #1b1d23;
-  --color-canvas: #14161a;
-  --color-shell: #111317;
+  --color-surface: #211f1b;
+  --color-canvas: #191714;
+  --color-shell: #131210;
 
-  --color-line: #2b2f38;
-  --color-line-strong: #3a3f4b;
+  --color-line: #322f29;
+  --color-line-strong: #443f37;
 
-  --color-brand-50: #1e1f31;
-  --color-brand-100: #2a2b45;
-  --color-brand-400: #a19bff;
-  --color-brand-500: #8b84f7;
-  --color-brand-600: #a6a0ff;
-  --color-on-ink: #14161a;
+  --color-brand-50: #2e2610;
+  --color-brand-100: #3f3414;
+  --color-brand-400: #ffdc45;
+  --color-brand-500: #ffce00;
+  --color-brand-600: #ffce00;
+  --color-brand-text: #ffce00;
+  --color-on-ink: #191714;
+  --color-on-brand-tint: #f2f0ea;
   --island-opacity: 95%;
 
   --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -6px rgba(0, 0, 0, 0.6);
@@ -123,6 +142,18 @@ body {
 
 * {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Tailwind's preflight leaves a button on the platform default cursor. Every
+   button in the app is a click target, so hand them all the pointer — at
+   element specificity, so the few that carry a cursor of their own (a drag
+   handle, a disabled control) still win. */
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
 }
 
 /* Numeric UI should never shift width as digits change. */
@@ -165,7 +196,6 @@ body {
 
 .tool-btn:hover {
   background: var(--color-brand-50);
-  color: var(--color-brand-600);
 }
 
 .tool-btn:active {
@@ -173,8 +203,8 @@ body {
 }
 
 .tool-btn[data-active='true'] {
-  background: var(--color-brand-100);
-  color: var(--color-brand-600);
+  background: var(--color-brand-500);
+  color: var(--color-on-brand);
 }
 
 /* A group button owns a menu — the corner notch is the tell. */
@@ -224,12 +254,12 @@ body {
 
 .menu-row:hover {
   background: var(--color-brand-50);
-  color: var(--color-brand-600);
+  color: var(--color-brand-text);
 }
 
 .menu-row[data-active='true'] {
   background: var(--color-brand-50);
-  color: var(--color-brand-600);
+  color: var(--color-on-brand-tint);
   font-weight: 600;
 }
 
@@ -241,7 +271,207 @@ body {
 }
 
 .menu-row[data-active='true'] .menu-row-key {
-  color: var(--color-brand-400);
+  color: var(--color-on-brand-tint);
+}
+
+/* ------------------------------ context menu ---------------------------- */
+
+.ctx-menu {
+  position: fixed;
+  z-index: 60;
+  padding: 6px;
+  border-radius: 12px;
+  animation: ctx-in 110ms ease-out;
+}
+
+/* Nested inside its row's panel, so it is placed against that panel. */
+.ctx-sub {
+  position: absolute;
+}
+
+@keyframes ctx-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.ctx-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px 6px 4px;
+  border-radius: 7px;
+  color: var(--color-ink-900);
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+  transition: background 90ms ease;
+}
+
+.ctx-row:hover:not(:disabled),
+.ctx-row:focus-visible,
+.ctx-row[data-open] {
+  background: var(--color-shell);
+}
+
+.ctx-row:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ctx-row[data-danger] {
+  color: rgb(244 63 94);
+}
+
+.ctx-row[data-danger]:hover {
+  background: rgb(244 63 94 / 0.1);
+}
+
+.ctx-check {
+  width: 14px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-brand-text);
+}
+
+.ctx-keys {
+  flex-shrink: 0;
+  color: var(--color-ink-400);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ctx-divider {
+  height: 1px;
+  margin: 5px 2px;
+  background: var(--color-line);
+}
+
+/* ------------------------------ emoji picker ---------------------------- */
+
+.emoji-picker {
+  /* Centred on its button rather than left-aligned: the panel is wider than
+     the tool menus and would otherwise lean across the rest of the bar. */
+  left: 50%;
+  translate: -50%;
+  width: 296px;
+  padding: 8px;
+}
+
+.emoji-search {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-shell);
+  color: var(--color-ink-900);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.emoji-search:focus {
+  border-color: var(--color-brand-400);
+}
+
+.emoji-tabs {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.emoji-tab {
+  flex: 1;
+  height: 27px;
+  border-radius: 7px;
+  font-size: 15px;
+  line-height: 1;
+  filter: grayscale(0.85);
+  opacity: 0.7;
+  transition: background 110ms ease, filter 110ms ease, opacity 110ms ease;
+}
+
+.emoji-tab:hover {
+  background: var(--color-brand-50);
+  filter: none;
+  opacity: 1;
+}
+
+.emoji-tab[data-active='true'] {
+  background: var(--color-brand-50);
+  filter: none;
+  opacity: 1;
+}
+
+/* Tall enough for four rows, so the grid reads as a grid and still scrolls. */
+.emoji-scroll {
+  max-height: 216px;
+  overflow-y: auto;
+  margin-top: 2px;
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1px;
+}
+
+.emoji-cell {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border-radius: 7px;
+  font-size: 19px;
+  line-height: 1;
+  /* The cell is a drag handle as much as a button. */
+  cursor: grab;
+  transition: background 90ms ease, transform 90ms ease;
+}
+
+.emoji-cell:hover {
+  background: var(--color-brand-50);
+  transform: scale(1.16);
+}
+
+/* Dragged out of the grid: the cell is 19px, but the glyph lands at 88, so the
+   drag carries a preview at the size it will be. Parked off-screen — the
+   browser only needs it long enough to snapshot it. */
+.emoji-drag-ghost {
+  position: fixed;
+  top: -200px;
+  left: -200px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-size: 52px;
+  line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', sans-serif;
+  pointer-events: none;
+}
+
+/* The armed glyph following the cursor before the click that places it. */
+.emoji-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.5;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* The toolbar button wears the last glyph used, so it needs no stroke colour. */
+.tool-btn-emoji {
+  font-size: 18px;
+  line-height: 1;
 }
 
 /* The AI entry point lives in the toolbar, next to the tools. */
@@ -256,13 +486,15 @@ body {
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--color-brand-600);
-  background: var(--color-brand-50);
+  color: var(--color-on-ink);
+  background: var(--color-ink-900);
   transition: background 120ms ease, color 120ms ease, transform 120ms ease;
 }
 
+/* Only the ground moves on hover — the label and sparkle hold their colour so
+   nothing flickers as the pointer crosses the bar. */
 .ai-btn:hover {
-  background: var(--color-brand-100);
+  background: color-mix(in srgb, var(--color-ink-900) 86%, var(--color-surface));
 }
 
 .ai-btn:active {
@@ -271,7 +503,57 @@ body {
 
 .ai-btn[data-active='true'] {
   background: var(--color-brand-500);
-  color: #fff;
+  color: var(--color-on-brand);
+}
+
+/* The canvas pane is measured on its own, not the window: beside the
+   document it can be narrow on a wide screen. */
+.canvas-pane {
+  container-type: inline-size;
+}
+
+/* Too narrow for the zoom island beside the bar: lift it clear. */
+@container (max-width: 900px) {
+  .zoom-bar {
+    bottom: 64px;
+  }
+}
+
+/* A phone cannot fit the whole bar. The hand goes first — two fingers pan
+   there — then the dividers, then the label on Ask AI; the buttons tighten
+   last, and never below a comfortable thumb. */
+@container (max-width: 520px) {
+  .toolbar-bar {
+    gap: 0;
+    padding: 4px;
+  }
+  .toolbar-bar .tool-btn {
+    width: 30px;
+    height: 34px;
+  }
+  .toolbar-bar .tool-btn[data-tool='hand'],
+  .toolbar-bar .tool-sep {
+    display: none;
+  }
+  .toolbar-bar .ai-btn {
+    margin-left: 2px;
+    padding: 0 9px;
+  }
+  .toolbar-bar .ai-btn-label {
+    display: none;
+  }
+  /* A menu hung from a button near the end would run off the screen, so on
+     a phone every menu spans the bar instead. The island's backdrop filter
+     makes it the containing block once the button's wrapper lets go. */
+  .toolbar-bar > span.relative {
+    position: static;
+  }
+  .toolbar-bar .tool-menu {
+    left: 0;
+    right: 0;
+    width: auto;
+    translate: none;
+  }
 }
 
 /* Hover tip: the tool name plus the letter that picks it. Sits above the
@@ -340,7 +622,7 @@ body {
 }
 
 .swatch[data-active='true'] {
-  outline: 2px solid var(--color-brand-500);
+  outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
 }
 
@@ -353,6 +635,22 @@ body {
   transition: background 110ms ease, color 110ms ease;
 }
 
+.swatch-sm {
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+}
+
+.swatch-sm[data-active='true'] {
+  outline-width: 1.5px;
+  outline-offset: 1.5px;
+}
+
+.seg-sm {
+  height: 26px;
+  border-radius: 6px;
+}
+
 .seg:hover {
   background: var(--color-shell);
   color: var(--color-ink-900);
@@ -360,7 +658,151 @@ body {
 
 .seg[data-active='true'] {
   background: var(--color-brand-100);
-  color: var(--color-brand-600);
+  color: var(--color-on-brand-tint);
+}
+
+/* --------------------------- drawn DOM boxes --------------------------- */
+
+/* Charts draw their own edges in SVG. A DOM box cannot, so it borrows the
+   old trick: four wildly mismatched corner radii, which a border traces as
+   a wobble. Two variants, alternated, so a row of tiles is not a stamp. */
+.hand-box {
+  border: 1.6px solid var(--color-line-strong);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+}
+
+.hand-box-alt {
+  border: 1.6px solid var(--color-line-strong);
+  border-radius: 15px 225px 15px 255px / 225px 15px 255px 15px;
+}
+
+/* The chip a delta or a badge sits in, drawn rather than pilled. */
+.hand-chip {
+  border-radius: 24px 8px 20px 9px / 9px 20px 8px 24px;
+}
+
+/* ------------------------------- ink ---------------------------------- */
+
+/* Strokes normalise to pathLength 1, so one dash pattern lays down every
+   mark on a chart regardless of how long it actually is. */
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ink-draw {
+  animation: ink-draw 420ms cubic-bezier(0.32, 0.72, 0.35, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-draw {
+    animation: none;
+  }
+}
+
+/* ---------------------------- form controls ---------------------------- */
+
+/* The text inputs the chart panel is built from. Same ground as the emoji
+   search, so every field on the right rail reads as one family. */
+.field {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: var(--color-shell);
+  color: var(--color-ink-900);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 110ms ease;
+}
+
+.field::placeholder {
+  color: var(--color-ink-400);
+}
+
+.field:focus {
+  border-color: var(--color-brand-600);
+  background: var(--color-surface);
+}
+
+.field-sm {
+  height: 24px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  border-radius: 6px;
+}
+
+/* Number fields lose their spinners: the columns are too narrow to spare
+   16px, and the value is typed far more often than it is nudged. */
+.field[type='number'] {
+  -moz-appearance: textfield;
+}
+
+.field[type='number']::-webkit-outer-spin-button,
+.field[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.ghost-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px dashed var(--color-line-strong);
+  color: var(--color-ink-500);
+  font-size: 11px;
+  font-weight: 600;
+  transition: border-color 110ms ease, color 110ms ease, background 110ms ease;
+}
+
+.ghost-btn:hover {
+  border-color: var(--color-brand-400);
+  color: var(--color-brand-text);
+  background: var(--color-brand-50);
+}
+
+/* What a dialog is acted on with: quiet for the alternative, solid for the
+   one that commits. Sized for a form rather than for a landing page, which
+   is the whole difference between this and `.cta`. */
+.panel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink-700);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.panel-btn:hover:not(:disabled) {
+  background: var(--color-shell);
+  color: var(--color-ink-900);
+}
+
+.panel-btn[data-solid='true'] {
+  border-color: transparent;
+  background: var(--color-ink-900);
+  color: var(--color-on-ink);
+}
+
+.panel-btn[data-solid='true']:hover:not(:disabled) {
+  background: var(--color-brand-500);
+  color: var(--color-on-brand);
+}
+
+.panel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* --------------------------- appearance menu --------------------------- */
@@ -405,11 +847,58 @@ body {
   background: color-mix(in srgb, var(--color-surface) 55%, transparent);
 }
 
+/* The lifted tile sits on plain surface, not on brand, so the pick is carried
+   by the ground, the shadow and the weight — the ink stays ink. */
 .seg-tile[data-active='true'] {
   background: var(--color-surface);
-  color: var(--color-brand-600);
+  color: var(--color-ink-900);
   font-weight: 600;
   box-shadow: var(--shadow-card);
+}
+
+/* Inline setting row: label on the left, a compact icon-only pill on the
+   right. The pick is a solid brand fill so it reads from across the menu. */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 4px 6px;
+}
+
+.setting-row-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-ink-700);
+}
+
+.icon-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--color-shell);
+  border: 1px solid var(--color-line);
+}
+
+.icon-seg-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  border-radius: 7px;
+  color: var(--color-ink-500);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.icon-seg-btn:hover {
+  color: var(--color-ink-900);
+  background: color-mix(in srgb, var(--color-ink-900) 6%, transparent);
+}
+
+.icon-seg-btn[data-active='true'] {
+  background: var(--color-brand-500);
+  color: var(--color-on-brand);
 }
 
 /* Keycap chip, same language as the toolbar tooltip's key. */
@@ -468,7 +957,7 @@ body {
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--color-brand-500) 32%, transparent);
   background: color-mix(in srgb, var(--color-brand-500) 12%, transparent);
-  color: var(--color-brand-600);
+  color: var(--color-brand-text);
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1;
@@ -483,7 +972,7 @@ body {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: color-mix(in srgb, #0b0c10 55%, transparent);
+  background: color-mix(in srgb, #17140d 55%, transparent);
   backdrop-filter: blur(3px);
   animation: fade-in 160ms ease;
 }
@@ -567,8 +1056,20 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+/* A chart in the drawn hand supplies its own edge, in ink, on the SVG layer —
+   so the ruled border underneath it stands down. */
+.block-card-drawn {
+  border-color: transparent;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(16, 18, 27, 0.05);
+}
+
+:root[data-theme='dark'] .block-card-drawn {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
 .sticky-note {
-  border-radius: 3px;
+  border-radius: 20px;
   box-shadow:
     0 1px 1px rgba(16, 18, 27, 0.06),
     0 6px 14px -6px rgba(16, 18, 27, 0.22);
@@ -597,7 +1098,7 @@ body {
   width: 18px;
   height: 18px;
   background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.07) 50%);
-  border-bottom-right-radius: 3px;
+  border-bottom-right-radius: 20px;
 }
 
 .erasing {
@@ -650,11 +1151,103 @@ body {
     90deg,
     var(--color-brand-500) 0%,
     var(--color-brand-400) 30%,
-    #ec4899 60%,
+    #f4761f 60%,
     var(--color-brand-500) 100%
   );
   background-size: 400px 100%;
   animation: shimmer 1.4s linear infinite;
+}
+
+/* ---------------------------- AI skeleton ------------------------------ *
+ * The space an AI command has claimed while the answer is on its way. */
+
+.ai-skeleton-tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--color-brand-500) 45%, var(--color-line));
+  border-radius: 14px;
+  animation:
+    skeleton-in 0.32s ease-out both,
+    skeleton-breathe 1.8s ease-in-out 0.32s infinite;
+}
+
+.ai-skeleton-sticky {
+  border-radius: 20px;
+  padding: 22px;
+}
+
+.ai-skeleton-shape {
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.ai-skeleton-text {
+  justify-content: center;
+  padding: 0 4px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.ai-skeleton-plot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.ai-skeleton-plot > span {
+  flex: 1;
+  border-radius: 6px 6px 2px 2px;
+}
+
+.ai-skeleton-shine {
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 0%,
+    color-mix(in srgb, var(--color-brand-500) 22%, var(--color-line)) 45%,
+    var(--color-line) 90%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.ai-skeleton-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-ink-700);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes skeleton-breathe {
+  50% {
+    border-color: color-mix(in srgb, var(--color-brand-500) 75%, var(--color-line));
+  }
 }
 
 @keyframes rise {
@@ -679,6 +1272,180 @@ textarea.bare {
   resize: none;
   overflow: hidden;
   padding: 0;
+}
+
+input.bare {
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+}
+
+/* ------------------------------- tables -------------------------------- */
+
+/* A drawn table is ruling on the board rather than a card sitting on it, so
+   the card itself carries nothing — the title lettering sits straight on the
+   board. The sheet under the rows and columns is the part that stays white,
+   inside the drawn frame. The clean hand keeps its card. */
+.table-card {
+  background: transparent;
+  box-shadow: none;
+}
+
+.table-sheet {
+  background: var(--color-surface);
+  border-radius: 4px;
+}
+
+/* A field inside a table cell has to be invisible: the cell already carries
+   the type, the alignment and the hand, and the field must not introduce a
+   second one. Form controls do not inherit type, so it is taken by hand. */
+.cell-field {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+
+/* Two classes, so the hand wins over the `font: inherit` above — a field in
+   a drawn table must be lettered like the cell it sits in. */
+.cell-field.hand,
+.hand .cell-field {
+  font-family: var(--font-hand);
+  letter-spacing: 0.2px;
+}
+
+.cell-field::placeholder {
+  color: var(--color-ink-400);
+  opacity: 0.55;
+}
+
+/* The grab strip over a column edge. Wider than the ink it sits on, because
+   a 1px target is a 1px target at every zoom but the ones that matter. */
+.table-edge {
+  position: absolute;
+  top: 0;
+  width: 9px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.table-edge::after {
+  content: '';
+  position: absolute;
+  inset: 0 3.5px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 110ms ease;
+}
+
+.table-edge:hover::after {
+  background: color-mix(in srgb, var(--color-brand-600) 70%, transparent);
+}
+
+/* Drop a row or a column. Faint until the table is pointed at, so an edited
+   table shows what it can do without wearing the buttons on its face. */
+.table-handle {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink-400);
+  opacity: 0;
+  transition: opacity 120ms ease, color 110ms ease, border-color 110ms ease, background 110ms ease;
+}
+
+.block-card:hover .table-handle {
+  opacity: 0.5;
+}
+
+.table-handle:hover {
+  opacity: 1;
+  border-color: var(--color-brand-400);
+  background: var(--color-brand-50);
+  color: var(--color-brand-text);
+}
+
+/* A cell that can be typed into. It only shows its edge on the way past —
+   an editable table should read as a table, not as a form. */
+.cell-live {
+  transition: background 110ms ease;
+}
+
+.cell-live:hover {
+  background: color-mix(in srgb, var(--color-shell) 70%, transparent);
+}
+
+.cell-live:focus-within {
+  background: color-mix(in srgb, var(--color-brand-100) 45%, transparent);
+}
+
+/* The grow rails on a selected table: one down the right edge for a column,
+   one along the bottom for a row. They live outside the card and take pointer
+   events back on their own — the block around them is inert. */
+.table-rail {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--color-brand-500) 40%, transparent);
+  color: var(--color-brand-text);
+  pointer-events: auto;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.table-rail:hover {
+  background: var(--color-brand-500);
+  color: var(--color-on-brand);
+}
+
+.table-rail:active {
+  background: var(--color-brand-600);
+}
+
+/* Insert between two rows or two columns. The badge caps the boundary it
+   would open — on the head of the column, or off the left edge of the row —
+   and the boundary itself lights up so there is no doubt where the new row
+   or column lands. Small: it sits on the ruling rather than beside it. */
+.table-insert {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--color-brand-400);
+  background: var(--color-surface);
+  color: var(--color-brand-text);
+  pointer-events: auto;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.table-insert:hover {
+  background: var(--color-brand-500);
+  border-color: var(--color-brand-500);
+  color: var(--color-on-brand);
+}
+
+.table-insert:active {
+  background: var(--color-brand-600);
+  border-color: var(--color-brand-600);
+}
+
+.table-seam {
+  position: absolute;
+  z-index: 5;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--color-brand-600) 55%, transparent);
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -728,14 +1495,22 @@ textarea.bare {
 
 /* ------------------------------- reveal -------------------------------- */
 
+/* Calmed to 10px and 520ms: the page has boards on it now, and a reveal
+   that travels further than the ink does reads as the page moving rather
+   than the visitor panning. Never on objects inside a board. */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(10px);
 }
 
 .reveal[data-shown='true'] {
-  animation: reveal 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* A board or a sheet settles rather than lifts: the same distance, a hair small. */
+.reveal[data-kind='settle'] {
+  transform: translateY(10px) scale(0.985);
 }
 
 @keyframes reveal {
@@ -800,7 +1575,7 @@ textarea.bare {
   width: 1.5px;
   height: 1.05em;
   vertical-align: -0.16em;
-  background: var(--color-brand-500);
+  background: var(--color-brand-600);
   animation: caret 1.1s steps(1) infinite;
 }
 
@@ -822,11 +1597,13 @@ textarea.bare {
   border-color: var(--color-line-strong);
 }
 
-/* The primary call to action, everywhere it appears. */
+/* The primary call to action, everywhere it appears. The cursor is set
+   because the closing one sits on a surface whose cursor is the pencil. */
 .cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  cursor: pointer;
   border-radius: 13px;
   background: var(--color-ink-900);
   color: var(--color-on-ink);
@@ -839,7 +1616,7 @@ textarea.bare {
 
 .cta:hover {
   background: var(--color-brand-500);
-  color: #fff;
+  color: var(--color-on-brand);
   transform: translateY(-1px);
 }
 
@@ -885,4 +1662,1504 @@ textarea.bare {
 
 @media (prefers-reduced-motion: reduce) {
   .wipe { clip-path: none; transition: none; }
+}
+
+/* ================================================================== *
+ * One board, panned.
+ *
+ * Everything below this line belongs to the redesigned landing: the
+ * material law (chrome flat, paper tilted, one lamp top-left), the two
+ * clocks' CSS halves, and the windows the connectors run between. It is
+ * scoped by class and by `#top`; nothing here reaches the app.
+ * ================================================================== */
+
+/* ------------------------------ material ------------------------------- */
+
+/* One lamp, top-left: every paper shadow offsets x ≈ 0.35·y. The brand ink
+   has three jobs on the page (eyebrow, headline loop, connector labels and
+   the final lasso) and is a token so dark can lift it one step. */
+#top {
+  --landing-ink: var(--color-brand-600);
+  --paper-shadow: 0 1px 1px rgba(16, 18, 27, 0.05), 1px 3px 6px -2px rgba(16, 18, 27, 0.13);
+  --paper-shadow-lift: 2px 6px 10px -3px rgba(16, 18, 27, 0.14), 5px 14px 28px -8px rgba(16, 18, 27, 0.22);
+  --tape-fill: color-mix(in srgb, #fff 42%, transparent);
+  --tape-edge: rgba(255, 255, 255, 0.35);
+  --lattice-o: 0.6;
+  --pan-col: 0px;
+  --tooth-o: 0.045;
+  --tooth-blend: multiply;
+}
+
+/* The connectors need a gutter; above 1360px the viewport's own margin is it. */
+@media (min-width: 1024px) and (max-width: 1359.98px) {
+  #top {
+    --pan-col: 40px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) #top {
+    --landing-ink: var(--color-brand-400);
+    --paper-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 1px 4px 10px -3px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --paper-shadow-lift: 2px 8px 14px -3px rgba(0, 0, 0, 0.6), 5px 16px 32px -8px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --tape-fill: color-mix(in srgb, #fff 10%, transparent);
+    --tape-edge: rgba(255, 255, 255, 0.08);
+    --lattice-o: 0.45;
+    --tooth-o: 0.03;
+    --tooth-blend: screen;
+  }
+
+  :root:not([data-theme='light']) #top .paper-index {
+    background-color: color-mix(in srgb, var(--color-surface) 94%, #fef3c7);
+  }
+}
+
+:root[data-theme='dark'] #top {
+  --landing-ink: var(--color-brand-400);
+  --paper-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 1px 4px 10px -3px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --paper-shadow-lift: 2px 8px 14px -3px rgba(0, 0, 0, 0.6), 5px 16px 32px -8px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --tape-fill: color-mix(in srgb, #fff 10%, transparent);
+  --tape-edge: rgba(255, 255, 255, 0.08);
+  --lattice-o: 0.45;
+  --tooth-o: 0.03;
+  --tooth-blend: screen;
+}
+
+:root[data-theme='dark'] #top .paper-index {
+  background-color: color-mix(in srgb, var(--color-surface) 94%, #fef3c7);
+}
+
+/* -------------------------------- paper -------------------------------- */
+
+/* Paper sits within ±7°, every rotation a literal in `--r`. */
+.paper {
+  position: relative;
+  --r: 0deg;
+  transform: rotate(var(--r));
+  transform-origin: 50% 40%;
+  background: var(--paper);
+  box-shadow: var(--paper-shadow);
+}
+
+/* The lifted shadow lives on a pseudo-element and only its opacity moves —
+   blur never animates. */
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--paper-shadow-lift);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.paper[data-lift='true']::before {
+  opacity: 1;
+}
+
+/* Paper lifts under the hand, and only under a hand: a finger cannot hover.
+   The hand is the Draggable wrapper as often as the sheet itself, so a
+   sheet anywhere inside one lifts too. */
+@media (pointer: fine) {
+  .paper[data-drag]:hover::before,
+  [data-drag]:hover .paper::before {
+    opacity: 1;
+  }
+
+  .paper[data-drag] {
+    cursor: grab;
+  }
+}
+
+.paper-sticky {
+  border-radius: 20px;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+/* The product's own curl (styles.css .sticky-note::after), copied so the
+   app rule stays untouched. */
+.paper-sticky::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.07) 50%);
+  border-bottom-right-radius: 20px;
+}
+
+/* The one index card on the page: ruled at 22px, no red margin, no curl. */
+.paper-index {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-surface) 92%, #fef3c7);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 21px, var(--color-line-strong) 21px 22px);
+  background-position: 0 34px;
+  padding: 8px 12px 10px;
+}
+
+/* Two sheets from the same pad. The dark inset edge in `--paper-shadow` is
+   what keeps them visible on the shell. */
+.paper-sheet {
+  border-radius: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+
+/* Paper tooth: a 64px tile of noise, rasterised once by the browser and
+   blended in at a whisper. Under the ink, over the paper — the negative
+   z-index lands it between the box's background and its text. Stickies
+   stay flat; the curl is their texture. */
+.paper-sheet::after,
+.paper-index::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--tooth-o);
+  mix-blend-mode: var(--tooth-blend);
+  pointer-events: none;
+}
+
+/* Tape: this sheet could be lifted. Neutral, never a peer colour, and only
+   ever on the two pricing sheets. */
+.tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 56px;
+  height: 16px;
+  transform: translateX(-50%) rotate(var(--tape-r, -3deg));
+  background: var(--tape-fill);
+  box-shadow: 0 1px 1px rgba(16, 18, 27, 0.07), inset 0 0 0 1px var(--tape-edge);
+  clip-path: polygon(0 0, 100% 0, 98% 22%, 100% 42%, 97% 62%, 100% 80%, 98% 100%, 0 100%, 2% 80%, 0 60%, 3% 40%, 0 20%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* -------------------------------- chrome ------------------------------- */
+
+/* A window onto the canvas. The window never moves; its content pans. */
+.board {
+  position: relative;
+  border: 1px solid var(--color-line);
+  border-radius: 22px;
+  background: var(--color-canvas);
+  box-shadow: var(--shadow-card);
+}
+
+.board-lift {
+  box-shadow: var(--shadow-lift);
+}
+
+/* The product's Frame tool (blocks.tsx): dashed, with a tab. */
+.frame {
+  position: relative;
+  border: 2px dashed var(--color-line-strong);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-surface) 35%, transparent);
+}
+
+/* The tab, exactly as the board draws it: no chip, no border, no background. */
+.frame-tab {
+  position: absolute;
+  top: -24px;
+  left: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink-500);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* `.tile`'s box with no hover: the app still uses `.tile`, and a card on a
+   board does not lift when approached. */
+.kit {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* The selection ring: the product's dashed outline, no handles, hover only,
+   and only for a pointer that can hover. */
+.selectable {
+  position: relative;
+}
+
+.select-ring {
+  position: absolute;
+  inset: -6px;
+  border: 1.5px dashed var(--color-brand-600);
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+@media (pointer: fine) {
+  .selectable:hover > .select-ring {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------- the pan ------------------------------- */
+
+/* Every section container and the hero: the gutter the connectors run in. */
+@media (min-width: 1024px) {
+  .pan-col {
+    padding-left: calc(24px + var(--pan-col));
+  }
+}
+
+/* The hero board ends where the page ends: its right edge sits on the same
+   1220px column as the nav and every section below it, so the board is a
+   board on the page rather than a panel running off the side of it. All four
+   corners are therefore rounded. */
+.hero-board {
+  position: relative;
+  height: calc(480px * var(--scene-scale, 1));
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+@media (min-width: 1024px) {
+  .hero-board {
+    border-radius: 22px;
+  }
+}
+
+/* The hero's fixed coordinate space: 640×480 scene px, scaled to the host. */
+.scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 480px;
+  transform: translateY(var(--pan-y, 0px)) scale(var(--scene-scale, 1));
+  transform-origin: 0 0;
+}
+
+/* The page's one parallax: a board's content pans 16px across the board's
+   traversal, written to `--t` by the scroll clock. The window stays put, so
+   the connectors' anchors stay exact. */
+.canvas-pan {
+  position: relative;
+  transform: translateY(calc((var(--t, 0.5) - 0.5) * 16px));
+  will-change: auto;
+}
+
+/* The lattice under a panning layer. It is clipped by a layer of its own
+   rather than by the window, because the tab hangs outside the window and
+   the content layer is padded in from the border; it pans by the same `--t`
+   as the content, so the two never part. */
+.canvas-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.lattice-overscan {
+  position: absolute;
+  inset: -16px;
+  transform: translateY(calc((var(--t, 0.5) - 0.5) * 16px));
+}
+
+/* The connectors: one SVG over main, 1 unit = 1px, the sections above it. */
+.connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.connectors path {
+  stroke: var(--color-ink-300);
+  stroke-width: 1.8;
+}
+
+.connectors g[data-final='true'] path {
+  stroke: var(--landing-ink);
+  stroke-width: 2;
+}
+
+/* The one connector label, in the hand; it appears as the nib reaches it. */
+.con-label {
+  font-size: 18px;
+  font-weight: 500;
+  fill: var(--color-brand-text);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+/* -------------------------------- motion ------------------------------- */
+
+/* A block is placed: no rotation, a hair of overshoot. */
+.place {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.place[data-shown='true'] {
+  animation: place 240ms cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+  animation-delay: var(--place-delay, 0ms);
+}
+
+@keyframes place {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Paper lands: from up-and-right, over-rotated, lifted; it settles to its
+   literal rotation while the lifted shadow fades. */
+@keyframes paper-settle {
+  from {
+    transform: translate(var(--from-x, 14px), var(--from-y, -22px)) rotate(var(--from-r, 9deg)) scale(1.02);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--r));
+    opacity: 1;
+  }
+}
+
+@keyframes lift-off {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.paper[data-settle='false'] {
+  opacity: 0;
+}
+
+.paper[data-settle='true'] {
+  animation: paper-settle 520ms cubic-bezier(0.2, 0.9, 0.25, 1.04) both;
+  animation-delay: var(--settle-delay, 0ms);
+}
+
+.paper[data-settle='true']::before {
+  animation: lift-off 520ms ease both;
+  animation-delay: var(--settle-delay, 0ms);
+}
+
+/* The paper pad deals out: stacked with a fan of 0.4° per sheet, then each
+   slides to its own place 55ms after the one before. */
+.stack .paper {
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1.04), left 420ms cubic-bezier(0.2, 0.9, 0.25, 1.04);
+  transition-delay: calc(var(--i) * 55ms);
+}
+
+/* The fan is written straight into the transform: each sheet's own `--r`
+   is an inline literal, which no stylesheet rule can override. */
+.stack[data-dealt='false'] .paper {
+  left: 0 !important;
+  transform: translate(calc(var(--i) * 2px), calc(var(--i) * -1.5px)) rotate(calc(-1deg + var(--i) * 0.4deg));
+}
+
+/* A connector bound to a block — the product's outline, fading. */
+.bound {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+  transition: outline-color 600ms ease;
+}
+
+.bound[data-fade='true'] {
+  outline-color: transparent;
+}
+
+/* Ink in manual mode is driven by a handle, never by CSS. */
+.ink[data-drawn='manual'] path {
+  animation: none;
+}
+
+/* Pricing sheets: stacked at p = 0, laid out at p = 1; transform only.
+   `--sheet-p` is written on the frame by the scroll clock and inherited —
+   declaring it here would shadow that, so the sheet only reads it, and the
+   fallback is the laid-out state. */
+.sheet {
+  transform: translate(calc(var(--sx) * (1 - var(--sheet-p, 1))), calc(var(--sy) * (1 - var(--sheet-p, 1))))
+    rotate(calc(var(--r0) * (1 - var(--sheet-p, 1)) + var(--r1) * var(--sheet-p, 1)));
+}
+
+/* The new price rolls up into place. */
+@keyframes roll-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.price-roll {
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.price-roll > span {
+  display: inline-block;
+  animation: roll-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* The bound card nudges itself once for a finger, so the re-forming arrow
+   is seen without a hand. */
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+}
+
+.nudge {
+  animation: nudge 1.2s cubic-bezier(0.2, 0.9, 0.25, 1.04) 1;
+}
+
+/* Nav: you are here. */
+.nav-here {
+  position: relative;
+}
+
+.nav-here > .ink-here {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 1px;
+  height: 6px;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.nav-here[aria-current='true'] > .ink-here {
+  opacity: 1;
+}
+
+/* The travelling cursors: outer = rAF transform, inner = drift; they never
+   share a transform. */
+.travel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* -------------------------------- focus -------------------------------- */
+
+/* One ring for every control on the page, in the brand ink. */
+#top a:focus-visible,
+#top button:focus-visible,
+#top .cta:focus-visible,
+#top .cta-ghost:focus-visible,
+#top .seg-tile:focus-visible {
+  outline: 2px solid var(--landing-ink);
+  outline-offset: 2px;
+}
+
+/* ---------------------------- reduced motion --------------------------- */
+
+/* Finished, still: every clock's end state, before first paint. */
+@media (prefers-reduced-motion: reduce) {
+  .place,
+  .paper[data-settle='false'] {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg));
+    animation: none;
+  }
+
+  .paper[data-settle='true'],
+  .paper[data-settle='true']::before {
+    animation: none;
+  }
+
+  .stack .paper {
+    transition: none;
+  }
+
+  #top .sheet {
+    transform: rotate(var(--r1));
+  }
+
+  .price-roll > span,
+  .nudge {
+    animation: none;
+  }
+
+  .connectors path {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .con-label {
+    opacity: 1;
+  }
+
+  .bound {
+    outline-color: transparent;
+  }
+}
+
+/* ================================================================== *
+ * The sections.
+ *
+ * What each section needed beyond the foundation classes, scoped under
+ * its own id so nothing here reaches another section or the app.
+ * ================================================================== */
+
+/* -------------------------------- hero --------------------------------- */
+
+/* The tab hangs outside the board, so the board itself cannot clip; the
+   window inside it (.hero-window, in Scene.tsx) does the clipping instead,
+   1px inside the border with a matching radius. */
+#hero .hero-board {
+  overflow: visible;
+}
+
+/* The mind map is one ink with six strokes: the centre's two passes at
+   ink-900 / 2, the four branches at ink-700 / 1.8. */
+#hero .hero-mind path:nth-child(n + 3) {
+  stroke: var(--color-ink-700);
+  stroke-width: 1.8;
+}
+
+/* The delta pill pops once the sparkline has arrived: the card is placed
+   at 1100, the line draws 1200–1620, the pill lands 1620–1800. */
+@keyframes hero-delta {
+  to {
+    transform: none;
+  }
+}
+
+#hero .hero-kpi .block-card span.tnum {
+  transform: scale(0.8);
+  animation: hero-delta 180ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 520ms forwards;
+}
+
+/* ------------------------------- surface ------------------------------- */
+
+/* The note beside the second fact is earned by a drag; it is mounted only
+   then, and fades in rather than lifting — a margin note, not a block. */
+@keyframes surface-earned {
+  from {
+    opacity: 0;
+  }
+}
+
+#surface .earned {
+  animation: surface-earned 300ms ease both;
+}
+
+/* ------------------------------- toolkit ------------------------------- */
+
+/* The pad: each sheet is the positioned element itself, so the deal-out
+   rules and the hover rise land on one box. The pitch is capped so the
+   seventh sheet never leaves the card at any width; the app's `.paper` is
+   unlayered, which is why the position is set here and not by a utility.
+   (The stacked state is the foundation's `.stack[data-dealt='false']` rule.) */
+#canvas .stack .paper {
+  --pitch: 11%;
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--i) * min(var(--pitch), (100% - 92px) / 6));
+}
+
+@media (min-width: 640px) {
+  #canvas .stack .paper {
+    --pitch: 12.4%;
+  }
+}
+
+/* A dealt sheet rises 8px under a hand. The rise is on `translate`, so it
+   never fights the deal's transform and takes none of its stagger; the
+   lifted shadow is the paper's own pseudo-element. */
+@media (pointer: fine) {
+  #canvas .stack[data-dealt='true'] .paper {
+    transition:
+      transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1.04),
+      left 420ms cubic-bezier(0.2, 0.9, 0.25, 1.04),
+      translate 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i) * 55ms), calc(var(--i) * 55ms), 0ms;
+  }
+
+  #canvas .stack[data-dealt='true'] .paper:hover {
+    translate: 0 -8px;
+  }
+
+  #canvas .stack[data-dealt='true'] .paper:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------- together ------------------------------ */
+
+/* The room's title bar and footer are the window's chrome, not things on
+   the canvas: they hold still while the board pans under them. */
+#together .room-chrome {
+  transform: translateY(calc((0.5 - var(--t, 0.5)) * 16px));
+}
+
+/* Ada's pin drops onto the card; the thread unfolds from its top-left. */
+#together .pin {
+  transform: translateY(-10px) scale(0.96);
+}
+
+#together .pin[data-shown='true'] {
+  animation-duration: 260ms;
+}
+
+#together .thread {
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: 0 0;
+}
+
+#together .thread[data-shown='true'] {
+  animation: place 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ------------------------------- pricing ------------------------------- */
+
+/* The Premium sheet keeps the app's own upgrade edge. A utility cannot set
+   it — `.paper-sheet` draws its border unlayered, which beats anything in
+   the utilities layer — so the edge is set here. No motion. */
+#pricing .sheet-premium {
+  border-color: color-mix(in srgb, var(--color-brand-600) 40%, transparent);
+}
+
+/* ---------------------------- reduced motion --------------------------- */
+
+/* The sections' end states, alongside the foundation's above. */
+@media (prefers-reduced-motion: reduce) {
+  #hero .hero-kpi .block-card span.tnum {
+    transform: none;
+    animation: none;
+  }
+
+  #surface .earned {
+    animation: none;
+  }
+
+  #canvas .stack[data-dealt='true'] .paper {
+    transition: none;
+  }
+
+  #canvas .stack[data-dealt='true'] .paper:hover {
+    translate: none;
+  }
+
+  #together .pin,
+  #together .thread {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+/* ------------------------------ document ------------------------------- */
+
+.doc-title {
+  width: 100%;
+  margin-bottom: 6px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--color-ink-900);
+}
+
+.doc-title::placeholder {
+  color: var(--color-ink-300);
+}
+
+.doc-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  border-radius: 6px;
+}
+
+/* The + and grip sit in the page margin, centred on the block's first line,
+   and only on the row the pointer is over. Each type says where that line is:
+   its top margin, and its height (line-height plus the editable's padding). */
+.doc-row {
+  --gutter-top: 0px;
+  --gutter-h: calc(15.5px * 1.7 + 6px);
+}
+
+.doc-row[data-type='h1'] {
+  --gutter-top: 22px;
+  --gutter-h: calc(27px * 1.3 + 6px);
+}
+
+.doc-row[data-type='h2'] {
+  --gutter-top: 16px;
+  --gutter-h: calc(21px * 1.35 + 6px);
+}
+
+.doc-row[data-type='h3'] {
+  --gutter-top: 10px;
+  --gutter-h: calc(17px * 1.45 + 6px);
+}
+
+.doc-row[data-type='quote'] {
+  --gutter-top: 4px;
+}
+
+.doc-row[data-type='code'] {
+  --gutter-top: 6px;
+  --gutter-h: calc(13px * 1.6 + 26px);
+}
+
+.doc-row[data-type='divider'] {
+  --gutter-h: 26px;
+}
+
+.doc-gutter {
+  position: absolute;
+  top: var(--gutter-top);
+  /* Follows the block in, so a nested line's handle sits beside it. */
+  left: calc(var(--indent, 0px) - 56px);
+  height: var(--gutter-h);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  /* Reaches to the text, so the pointer never crosses a gap that hides it. */
+  padding-right: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+  user-select: none;
+}
+
+.doc-row:hover > .doc-gutter {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.doc-gutter-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--color-ink-400);
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.doc-gutter-btn:hover {
+  background: var(--color-shell);
+  color: var(--color-ink-900);
+}
+
+.doc-editable {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 2px;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-900);
+  caret-color: var(--color-ink-900);
+}
+
+.doc-editable:empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-ink-300);
+  pointer-events: none;
+  display: none;
+}
+
+.doc-editable[data-always='true']:empty::before,
+.doc-editable:focus:empty::before {
+  display: inline;
+}
+
+.doc-p {
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.doc-h1 {
+  margin-top: 22px;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.doc-h2 {
+  margin-top: 16px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.doc-h3 {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.doc-quote {
+  margin: 4px 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--color-ink-900);
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--color-ink-700);
+}
+
+.doc-code {
+  margin: 6px 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--color-shell);
+  border: 1px solid var(--color-line);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.doc-callout {
+  margin: 6px 0;
+  padding: 8px 12px;
+  background: var(--color-brand-50);
+  border: 1px solid color-mix(in srgb, var(--color-brand-500) 30%, transparent);
+  border-radius: 10px;
+}
+
+.doc-callout {
+  --gutter-top: 8px;
+}
+
+/* The callout's own padding and border sit between its edge and the text. */
+.doc-callout > .doc-gutter {
+  left: calc(var(--indent, 0px) - 69px);
+}
+
+.doc-marker {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: calc(15.5px * 1.7 + 6px);
+  color: var(--color-ink-700);
+  font-size: 15.5px;
+  user-select: none;
+}
+
+.doc-marker-num {
+  font-variant-numeric: tabular-nums;
+  justify-items: end;
+  padding-right: 2px;
+}
+
+.doc-toggle {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--color-ink-700);
+  transition: background 110ms ease;
+}
+
+.doc-toggle:hover {
+  background: var(--color-shell);
+}
+
+.doc-toggle svg {
+  transition: transform 140ms ease;
+}
+
+.doc-toggle[data-open='true'] svg {
+  transform: rotate(90deg);
+}
+
+.doc-callout-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.doc-callout-icon:not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-brand-500) 18%, transparent);
+}
+
+/* An open toggle with nothing in it says where its contents would go. */
+.doc-toggle-empty {
+  display: block;
+  width: 100%;
+  padding: 2px 2px 4px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--color-ink-300);
+  cursor: text;
+}
+
+.doc-toggle-empty:hover {
+  color: var(--color-ink-500);
+}
+
+.doc-check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-ink-900);
+  cursor: pointer;
+}
+
+.doc-done {
+  color: var(--color-ink-400);
+  text-decoration: line-through;
+}
+
+.doc-editable b {
+  font-weight: 650;
+}
+
+.doc-editable a,
+.doc-page a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-ink-300);
+  text-underline-offset: 3px;
+}
+
+.doc-editable a:hover {
+  text-decoration-color: var(--color-ink-900);
+}
+
+.doc-editable code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--color-shell);
+  border: 1px solid var(--color-line);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+
+.doc-code code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.doc-divider {
+  flex: 1;
+  padding: 12px 2px;
+  border-radius: 4px;
+  outline: none;
+}
+
+.doc-divider hr {
+  border: 0;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.doc-divider:focus {
+  background: var(--color-brand-50);
+}
+
+/* The toolbar's picker, hung from a caret instead of a button. */
+.doc-emoji .tool-menu {
+  position: static;
+  translate: none;
+}
+
+.doc-empty {
+  padding: 4px 2px;
+  text-align: left;
+  font-size: 15.5px;
+  color: var(--color-ink-300);
+  cursor: text;
+}
+
+/* ------------------------------ AI in the document ------------------------------ */
+
+.doc-ai-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  font-weight: 600;
+  color: var(--color-ink-500);
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+}
+
+.doc-ai-open:hover {
+  background: var(--color-brand-50);
+  border-color: var(--color-brand-500);
+  color: var(--color-brand-text);
+}
+
+.doc-ai {
+  border: 1px solid color-mix(in srgb, var(--color-brand-500) 45%, var(--color-line));
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-brand-500) 12%, transparent),
+    0 8px 24px -12px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+
+.doc-ai-quote {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-shell);
+  font-size: 12.5px;
+  color: var(--color-ink-500);
+}
+
+.doc-ai-label {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-400);
+}
+
+.doc-ai-result {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.doc-ai-preview {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-ink-900);
+}
+
+.doc-ai-preview > * + * {
+  margin-top: 4px;
+}
+
+.doc-ai-preview h1 {
+  margin-top: 10px;
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.doc-ai-preview h2 {
+  margin-top: 8px;
+  font-size: 1.3em;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.doc-ai-preview h3 {
+  margin-top: 6px;
+  font-size: 1.1em;
+  font-weight: 650;
+}
+
+.doc-ai-preview > :first-child {
+  margin-top: 0;
+}
+
+.doc-ai-preview .doc-ai-li {
+  display: flex;
+  gap: 8px;
+}
+
+.doc-ai-mark {
+  flex-shrink: 0;
+  min-width: 14px;
+  color: var(--color-ink-400);
+}
+
+.doc-ai-preview blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--color-line-strong);
+  color: var(--color-ink-700);
+}
+
+.doc-ai-preview pre {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-shell);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  white-space: pre-wrap;
+}
+
+.doc-ai-preview b {
+  font-weight: 650;
+}
+
+.doc-ai-preview code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--color-shell);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+
+.doc-ai-preview hr {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.doc-ai-btn {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-700);
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.doc-ai-btn:hover:not(:disabled) {
+  background: var(--color-shell);
+  color: var(--color-ink-900);
+}
+
+.doc-ai-btn:disabled {
+  opacity: 0.4;
+}
+
+.doc-ai-btn-primary {
+  border-color: transparent;
+  background: var(--color-brand-500);
+  color: var(--color-on-brand);
+}
+
+.doc-ai-btn-primary:hover:not(:disabled) {
+  background: var(--color-brand-600);
+  color: var(--color-on-brand);
+}
+
+.doc-ai-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  font-size: 12px;
+  color: var(--color-ink-700);
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+}
+
+.doc-ai-chip:hover {
+  background: var(--color-brand-50);
+  border-color: var(--color-brand-500);
+  color: var(--color-brand-text);
+}
+
+/* Someone else's caret, with their name flying above it. */
+.doc-remote-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  pointer-events: none;
+  transition: transform 90ms linear;
+}
+
+.doc-remote-flag {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  padding: 1px 5px;
+  border-radius: 4px 4px 4px 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.doc-presence {
+  position: absolute;
+  top: 5px;
+  right: -34px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.doc-presence > span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.doc-split-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 25;
+  width: 9px;
+  margin-left: -4px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.doc-split-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: var(--color-line-strong);
+  transition: background 120ms ease, width 120ms ease, left 120ms ease;
+}
+
+.doc-split-handle:hover::after,
+.doc-split-handle[data-active='true']::after {
+  left: 3px;
+  width: 3px;
+  background: var(--color-brand-500);
+}
+
+@media (max-width: 640px) {
+  .doc-gutter,
+  .doc-presence {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-toggle svg,
+  .doc-remote-caret {
+    transition: none;
+  }
+}
+
+/* The timer chip once it has run out: a slow brand pulse, not an alarm. */
+.session-done {
+  animation: session-done 1.6s ease-in-out infinite;
+}
+@keyframes session-done {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-500) 0%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-brand-500) 45%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session-done { animation: none; outline: 2px solid var(--color-brand-500); }
+}
+
+/* ------------------------------ dot voting ------------------------------ */
+
+.vote-dot,
+.vote-count {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--color-surface);
+  box-shadow: var(--shadow-island);
+}
+
+.vote-dot {
+  background: var(--color-surface);
+  color: var(--color-ink-700);
+  outline: 1.5px dashed var(--color-ink-300);
+  outline-offset: -3px;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.vote-dot:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
+.vote-dot[data-mine='true'] {
+  background: var(--color-brand-500);
+  color: var(--color-on-brand);
+  outline: none;
+}
+
+.vote-dot:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vote-undo {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--color-surface);
+  color: var(--color-ink-500);
+  border: 1px solid var(--color-line);
+}
+
+.vote-undo:hover {
+  color: var(--color-ink-900);
+}
+
+.vote-count {
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+}
+
+/* Bigger by size, not by `scale`: that composes ahead of the inline
+   translate and would multiply the badge's position along with it. */
+.vote-count[data-lead='true'] {
+  min-width: 32px;
+  height: 32px;
+  margin: -2px 0 0 -2px;
+  font-size: 13px;
+  background: var(--color-brand-500);
+  color: var(--color-on-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vote-dot {
+    transition: none;
+  }
+}
+
+/* An @name inside a comment. */
+.mention {
+  padding: 0 2px;
+  border-radius: 4px;
+  font-weight: 600;
+  color: var(--color-ink-900);
+  background: var(--color-brand-50);
+}
+
+/* ---------------------------- blank-board starter ------------------------ */
+
+.starter-template {
+  width: 116px;
+  text-align: left;
+}
+
+.starter-thumb {
+  position: relative;
+  display: block;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background: var(--color-canvas);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.starter-template:hover .starter-thumb,
+.starter-template:focus-visible .starter-thumb {
+  border-color: var(--color-brand-400);
+  box-shadow: var(--shadow-card);
+}
+
+.starter-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--color-line);
+  text-align: left;
+  color: var(--color-ink-700);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.starter-action:hover {
+  border-color: var(--color-brand-400);
+  background: var(--color-brand-50);
+}
+
+.starter-action > svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.starter-action b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ink-900);
+}
+
+.starter-action span span {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--color-ink-400);
+}
+
+/* What the AI just put down, until someone keeps it. */
+.ai-proposed {
+  border: 1.5px dashed var(--color-ink-500);
+  border-radius: 10px;
+  animation: ai-proposed-in 240ms ease-out both;
+}
+
+@keyframes ai-proposed-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-proposed {
+    animation: none;
+  }
+}
+
+/* Keyboard tips mean nothing to a finger. */
+@media (pointer: coarse) {
+  .shortcut-hint {
+    display: none !important;
+  }
 }

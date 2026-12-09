@@ -271,7 +271,10 @@ export function marqueeMatches(el: CanvasElement, box: Box): boolean {
 }
 
 export function shapeAspect(el: CanvasElement): number | null {
-  if (el.family === 'block' && el.kind === 'image') return el.w / Math.max(el.h, 1)
+  // An emoji is a glyph, not a box: it stays square however it is dragged.
+  if (el.family === 'block' && (el.kind === 'image' || el.kind === 'emoji')) {
+    return el.w / Math.max(el.h, 1)
+  }
   return null
 }
 

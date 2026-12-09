@@ -28,6 +28,8 @@ import {
 } from '../lib/math'
 import { newThreadId, publishCursor } from '../state/collab'
 import {
+  EMOJI_SIZE,
+  makeEmoji,
   makeFrame,
   makeShape,
   makeSticky,
@@ -35,6 +37,7 @@ import {
   minSize,
   STICKY_SIZE,
 } from '../state/factories'
+import { rememberTableClick } from '../blocks/TableBlock'
 import { expandGroups, useStore } from '../state/store'
 import { useTransient } from '../state/transient'
 import type { CanvasElement, Point, ShapeElement, ShapeKind, Vec2 } from '../types'
@@ -398,6 +401,23 @@ export function useCanvasPointer(surfaceRef: React.RefObject<HTMLDivElement | nu
         return
       }
 
+      if (s.tool === 'emoji') {
+        // The picker arms a glyph; the click only chooses where it lands.
+        const emoji = t.pendingEmoji
+        if (!emoji) {
+          window.dispatchEvent(new CustomEvent('colab:open-emoji'))
+          return
+        }
+        const el = makeEmoji(world.x - EMOJI_SIZE / 2, world.y - EMOJI_SIZE / 2, s.me.id, emoji)
+        s.addElements([el], { label: 'Add emoji' })
+        useStore.getState().setSelection([el.id])
+        if (!s.toolLocked) {
+          s.setTool('select')
+          t.setPendingEmoji(null)
+        }
+        return
+      }
+
       if (s.tool === 'image') {
         window.dispatchEvent(new CustomEvent('colab:pick-image', { detail: { x: world.x, y: world.y } }))
         if (!s.toolLocked) s.setTool('select')
@@ -433,6 +453,7 @@ export function useCanvasPointer(surfaceRef: React.RefObject<HTMLDivElement | nu
               x: g.startCam.x - (screen.x - g.startScreen.x) / cam.zoom,
               y: g.startCam.y - (screen.y - g.startScreen.y) / cam.zoom,
             },
+            following: null,
           })
           return
         }
@@ -823,6 +844,28 @@ export function useCanvasPointer(surfaceRef: React.RefObject<HTMLDivElement | nu
       if (hit.family === 'block' && (hit.kind === 'sticky' || hit.kind === 'text')) {
         s.setSelection([hit.id])
         s.setEditing(hit.id)
+        return
+      }
+      if (hit.family === 'block' && hit.kind === 'chart') {
+        // A chart holds data, not text — double-clicking opens the panel that
+        // edits it rather than dropping a caret into the drawing.
+        s.setSelection([hit.id])
+        if (s.rightPanel !== 'none') s.setRightPanel(s.rightPanel)
+        if (!s.showStylePanel) s.setStylePanel(true)
+        return
+      }
+      if (hit.family === 'block' && hit.kind === 'table') {
+        // A table is edited in place, cell by cell. The click that opened it
+        // is handed over so the caret lands in the cell it actually hit.
+        s.setSelection([hit.id])
+        rememberTableClick(hit.id, e.clientX, e.clientY)
+        s.setEditing(hit.id)
+        return
+      }
+      if (hit.family === 'block' && hit.kind === 'emoji') {
+        // There is nothing to type into a glyph, so reopen the picker on it.
+        s.setSelection([hit.id])
+        window.dispatchEvent(new CustomEvent('colab:open-emoji', { detail: { replace: hit.id } }))
         return
       }
       if (hit.family === 'block' && hit.kind === 'frame') {

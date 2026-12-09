@@ -13,9 +13,9 @@ import { useTransient } from '../state/transient'
 /**
  * Locked by the plan: open the pricing card instead of the command bar.
  *
- * A quota lock is deliberately not handled here. That account did buy the
- * feature and has simply spent the month's allowance — there is nothing to
- * sell them, so the bar opens as usual and says when it comes back.
+ * A quota lock is deliberately not handled here. The bar opens as usual and
+ * says when the allowance comes back — and, when it was Free's taster that
+ * ran out, offers Premium from there.
  */
 function sellInstead(): boolean {
   const lock = useStore.getState().aiLock
@@ -36,4 +36,9 @@ export const askAi = () => {
 /** ⌘/ — always reveals rather than toggles, so the shortcut cannot close it. */
 export const revealAi = () => {
   if (!sellInstead()) useTransient.getState().setAiOpen(true)
+}
+
+/** Any other way in — the document's — runs `open`, or the pricing card. */
+export const withAi = (open: () => void) => {
+  if (!sellInstead()) open()
 }

@@ -12,16 +12,16 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { attachUser, requireUser } from '../auth/guard'
 import { safeNext } from '../auth/google'
-import { boardDenial, entitlementsFor } from '../billing/entitlements'
+import { boardDenial, entitlementsFor, teamBoardDenial, teamEntitlements } from '../billing/entitlements'
 import { db } from '../db'
-import { closeBoardRoom, onlineOn } from '../sync/rooms'
+import { closeBoardRoom, onlineOn, setLiveRole } from '../sync/rooms'
 import { initialsOf } from '../users'
-import { atLeast, newShareToken, roleOn } from './membership'
+import { atLeast, newShareToken, roleFromTeam, roleOn, teamRoleOn } from './membership'
 
 /** Templates are built by the first client to open the board, not stored
  *  here: the doc is left null and the name of the builder recorded beside
  *  it, through the same path an empty room already used. */
-const BLANK_DOC = { elements: [], comments: [] }
+const BLANK_DOC = { elements: [], comments: [], docBlocks: [] }
 
 /** Must stay in step with the builders in src/state/templates.ts. */
 const TEMPLATES = ['blank', 'demo', 'flowchart', 'retro', 'kanban', 'roadmap', 'mindmap', 'brainstorm'] as const
@@ -29,12 +29,21 @@ const TEMPLATES = ['blank', 'demo', 'flowchart', 'retro', 'kanban', 'roadmap', '
 const createBody = z.object({
   name: z.string().trim().min(1).max(200).default('Untitled board'),
   template: z.enum(TEMPLATES).default('demo'),
+  /** Make it in a team, and optionally straight into one of its folders. */
+  teamId: z.string().max(64).optional(),
+  folderId: z.string().max(64).optional(),
 })
 
 const patchBody = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   shareRole: z.enum([Role.viewer, Role.commenter, Role.editor]).optional(),
   shareEnabled: z.boolean().optional(),
+  /** Switch the public, read-only link on (a fresh token) or off (gone). */
+  publicLink: z.boolean().optional(),
+  /** File it in a folder of its team, or null to take it out of one. */
+  folderId: z.string().max(64).nullable().optional(),
+  /** Move a personal board into a team, or a team board back out (null). */
+  teamId: z.string().max(64).nullable().optional(),
 })
 
 export async function boardRoutes(app: FastifyInstance) {
@@ -42,40 +51,57 @@ export async function boardRoutes(app: FastifyInstance) {
 
   const me = (req: { claims?: { sub: string } }) => req.claims!.sub
 
-  /** Boards I own or have joined, most recently touched first. */
+  /**
+   * Every board I can open, most recently touched first: the ones shared
+   * with me directly, and every board in every team I am in.
+   */
   app.get('/api/boards', async (req) => {
-    const rows = await db.boardMember.findMany({
-      where: { userId: me(req) },
-      include: {
-        board: {
-          include: { _count: { select: { members: true } }, owner: true },
-        },
+    const userId = me(req)
+    const boards = await db.board.findMany({
+      where: {
+        OR: [{ members: { some: { userId } } }, { team: { members: { some: { userId } } } }],
       },
-      orderBy: { board: { updatedAt: 'desc' } },
+      include: {
+        _count: { select: { members: true } },
+        owner: true,
+        members: { where: { userId }, select: { role: true, joinedAt: true } },
+        team: { select: { members: { where: { userId }, select: { role: true, joinedAt: true } } } },
+      },
+      orderBy: { updatedAt: 'desc' },
     })
 
     // Live from the sync server's open rooms: the same people the canvas
     // would show as cursors, minus anyone who is only a stored member.
-    const online = onlineOn(rows.map((row) => row.board.id))
+    const online = onlineOn(boards.map((board) => board.id))
 
     return {
-      boards: rows.map((row) => ({
-        id: row.board.id,
-        name: row.board.name,
-        role: row.role,
-        memberCount: row.board._count.members,
-        updatedAt: row.board.updatedAt,
-        createdAt: row.board.createdAt,
-        joinedAt: row.joinedAt,
-        owner: {
-          id: row.board.owner.id,
-          name: row.board.owner.name,
-          initials: initialsOf(row.board.owner.name),
-          color: row.board.owner.color,
-          avatarUrl: row.board.owner.avatarUrl,
-        },
-        online: online.get(row.board.id) ?? [],
-      })),
+      boards: boards.map((board) => {
+        const direct = board.members[0]
+        const viaTeam = board.team?.members[0]
+        const teamRole = viaTeam ? roleFromTeam(viaTeam.role) : null
+        // The same rule roleOn applies, from rows already in hand.
+        const role =
+          direct && teamRole ? (atLeast(teamRole, direct.role) ? teamRole : direct.role) : (direct?.role ?? teamRole!)
+        return {
+          id: board.id,
+          name: board.name,
+          role,
+          teamId: board.teamId,
+          folderId: board.folderId,
+          memberCount: board._count.members,
+          updatedAt: board.updatedAt,
+          createdAt: board.createdAt,
+          joinedAt: direct?.joinedAt ?? viaTeam?.joinedAt ?? board.createdAt,
+          owner: {
+            id: board.owner.id,
+            name: board.owner.name,
+            initials: initialsOf(board.owner.name),
+            color: board.owner.color,
+            avatarUrl: board.owner.avatarUrl,
+          },
+          online: online.get(board.id) ?? [],
+        }
+      }),
     }
   })
 
@@ -83,10 +109,21 @@ export async function boardRoutes(app: FastifyInstance) {
     const parsed = createBody.safeParse(req.body ?? {})
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_input' })
 
+    const { teamId, folderId } = parsed.data
+    if (teamId) {
+      // A team board counts against the team's allowance, not yours.
+      if (!(await teamRoleOn(teamId, me(req)))) return reply.code(404).send({ error: 'not_found' })
+      if (folderId && !(await db.folder.findFirst({ where: { id: folderId, teamId }, select: { id: true } }))) {
+        return reply.code(400).send({ error: 'invalid_input' })
+      }
+      const full = teamBoardDenial(await teamEntitlements(teamId))
+      if (full) return reply.code(402).send({ error: full.code, message: full.message, limit: full.limit })
+    }
+
     // The plan's ceiling counts boards you own. A board someone shared with
     // you is theirs, and costs you nothing — which is what keeps the free
     // plan usable for the person being invited rather than the one inviting.
-    const denial = boardDenial(await entitlementsFor(me(req)))
+    const denial = teamId ? null : boardDenial(await entitlementsFor(me(req)))
     if (denial) {
       return reply
         .code(402)
@@ -102,12 +139,13 @@ export async function boardRoutes(app: FastifyInstance) {
             ? BLANK_DOC
             : { elements: null, comments: [], template: parsed.data.template },
         shareToken: newShareToken(),
+        ...(teamId ? { teamId, folderId: folderId || null } : {}),
         // The owner is an ordinary member row too, so every permission check
         // is one lookup rather than "member row, or else compare ownerId".
         members: { create: { userId: me(req), role: Role.owner } },
       },
     })
-    return reply.code(201).send({ board: { id: board.id, name: board.name, role: Role.owner } })
+    return reply.code(201).send({ board: { id: board.id, name: board.name, role: Role.owner, teamId: board.teamId } })
   })
 
   /** Metadata, my role, and — for the owner — the share link and roster. */
@@ -132,6 +170,9 @@ export async function boardRoutes(app: FastifyInstance) {
         // Only the owner can hand out or revoke access, so only the owner
         // needs the token.
         shareUrl: role === Role.owner ? `/join/${board.shareToken}` : null,
+        // Anyone on the board may see the public link exists; only the owner
+        // controls it, but it is public by definition.
+        publicUrl: board.publicToken ? `/p/${board.publicToken}` : null,
         members: board.members.map((m) => ({
           id: m.user.id,
           name: m.user.name,
@@ -154,15 +195,57 @@ export async function boardRoutes(app: FastifyInstance) {
 
     // Editors may rename a board; only the owner controls who gets in.
     const touchesSharing =
-      parsed.data.shareRole !== undefined || parsed.data.shareEnabled !== undefined
+      parsed.data.shareRole !== undefined ||
+      parsed.data.shareEnabled !== undefined ||
+      parsed.data.publicLink !== undefined
     if (touchesSharing && role !== Role.owner) return reply.code(403).send({ error: 'forbidden' })
     if (parsed.data.name !== undefined && !atLeast(role, Role.editor)) {
       return reply.code(403).send({ error: 'forbidden' })
     }
 
-    const board = await db.board.update({ where: { id }, data: parsed.data })
+    const { teamId, folderId, publicLink, ...rest } = parsed.data
+    const data: Record<string, unknown> = { ...rest }
+    // Off means the token is gone, so every copy of the link dies with it;
+    // on again is a new token, not the old one back.
+    if (publicLink !== undefined) data.publicToken = publicLink ? newShareToken() : null
+    const current = await db.board.findUnique({ where: { id }, select: { teamId: true } })
+    if (!current) return reply.code(404).send({ error: 'not_found' })
+
+    // Moving between personal and team is the owner's decision, and you can
+    // only move a board into a team you are in.
+    if (teamId !== undefined && teamId !== current.teamId) {
+      if (role !== Role.owner) return reply.code(403).send({ error: 'forbidden' })
+      if (teamId) {
+        if (!(await teamRoleOn(teamId, me(req)))) return reply.code(404).send({ error: 'not_found' })
+        const full = teamBoardDenial(await teamEntitlements(teamId))
+        if (full) return reply.code(402).send({ error: full.code, message: full.message, limit: full.limit })
+      }
+      data.teamId = teamId
+      data.folderId = null
+    }
+
+    // Filing is housekeeping: anyone who can edit the board can move it between folders.
+    if (folderId !== undefined) {
+      if (!atLeast(role, Role.editor)) return reply.code(403).send({ error: 'forbidden' })
+      const inTeam = (data.teamId as string | null | undefined) ?? current.teamId
+      if (folderId) {
+        const folder = await db.folder.findUnique({ where: { id: folderId }, select: { teamId: true } })
+        if (!folder || folder.teamId !== inTeam) return reply.code(400).send({ error: 'invalid_input' })
+      }
+      data.folderId = folderId
+    }
+
+    const board = await db.board.update({ where: { id }, data })
     return {
-      board: { id: board.id, name: board.name, shareRole: board.shareRole, shareEnabled: board.shareEnabled },
+      board: {
+        id: board.id,
+        name: board.name,
+        shareRole: board.shareRole,
+        shareEnabled: board.shareEnabled,
+        teamId: board.teamId,
+        folderId: board.folderId,
+        publicUrl: board.publicToken ? `/p/${board.publicToken}` : null,
+      },
     }
   })
 
@@ -207,6 +290,8 @@ export async function boardRoutes(app: FastifyInstance) {
     if (userId === me(req)) return reply.code(400).send({ error: 'cannot_remove_owner' })
 
     await db.boardMember.deleteMany({ where: { boardId: id, userId } })
+    // They may still reach the board through its team.
+    setLiveRole(id, userId, await roleOn(id, userId))
     return { ok: true }
   })
 
@@ -226,7 +311,10 @@ export async function boardRoutes(app: FastifyInstance) {
       where: { boardId_userId: { boardId: id, userId } },
       data: { role: parsed.data.role },
     })
-    return { ok: true }
+    // Their team may give them more than this row does; push the effective role.
+    const effective = await roleOn(id, userId)
+    if (effective) setLiveRole(id, userId, effective)
+    return { ok: true, role: effective }
   })
 }
 

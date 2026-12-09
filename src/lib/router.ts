@@ -13,6 +13,8 @@ export type Route =
   | { name: 'login'; next: string }
   | { name: 'signup'; next: string }
   | { name: 'board'; id: string }
+  /** The public, read-only view. `embed` drops the chrome for an iframe. */
+  | { name: 'public'; token: string; embed: boolean }
   | { name: 'unknown' }
 
 export function parse(url: string): Route {
@@ -22,6 +24,9 @@ export function parse(url: string): Route {
   if (pathname === '/') return { name: 'boards' }
   if (pathname === '/login') return { name: 'login', next }
   if (pathname === '/signup') return { name: 'signup', next }
+
+  const publicView = /^\/p\/([\w-]+)\/?$/.exec(pathname)
+  if (publicView) return { name: 'public', token: publicView[1], embed: searchParams.get('embed') === '1' }
 
   const board = /^\/b\/([\w-]+)\/?$/.exec(pathname)
   if (board) return { name: 'board', id: board[1] }

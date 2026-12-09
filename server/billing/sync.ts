@@ -55,6 +55,9 @@ const intervalOf = (subscription: Stripe.Subscription): Interval =>
  * which covers subscriptions created from the Stripe dashboard.
  */
 export async function applySubscription(subscription: Stripe.Subscription): Promise<string | null> {
+  // A team's subscription is the team's: it must never reach the personal
+  // path below, which would hand the buyer Premium by their customer id.
+  if (await teamOf(subscription)) return applyTeamSubscription(subscription)
   const customerId = idOf(subscription.customer)
   const userId = await resolveUser(subscription.metadata?.userId, customerId)
   if (!userId) return null
@@ -93,6 +96,7 @@ export async function applySubscription(subscription: Stripe.Subscription): Prom
 
 /** A subscription that ended: keep the row for the history, drop the plan. */
 export async function endSubscription(subscription: Stripe.Subscription): Promise<string | null> {
+  if (await teamOf(subscription)) return endTeamSubscription(subscription)
   const userId = await resolveUser(subscription.metadata?.userId, idOf(subscription.customer))
   if (!userId) return null
 
@@ -124,4 +128,64 @@ async function resolveUser(
     select: { id: true },
   })
   return byCustomer?.id ?? null
+}
+
+/* ------------------------------------------------------------------ *
+ * Team subscriptions — the same projection, onto the team instead.
+ * ------------------------------------------------------------------ */
+
+/**
+ * The team a subscription belongs to: by the id checkout wrote into its
+ * metadata, else by the team's own Stripe customer. Null means it is a
+ * person's subscription.
+ */
+export async function teamOf(subscription: Stripe.Subscription): Promise<string | null> {
+  const metadataTeamId = subscription.metadata?.teamId
+  if (metadataTeamId) {
+    const team = await db.team.findUnique({ where: { id: metadataTeamId }, select: { id: true } })
+    if (team) return team.id
+  }
+  const customerId = idOf(subscription.customer)
+  if (!customerId) return null
+  const team = await db.team.findUnique({ where: { stripeCustomerId: customerId }, select: { id: true } })
+  return team?.id ?? null
+}
+
+async function applyTeamSubscription(subscription: Stripe.Subscription): Promise<string | null> {
+  const teamId = await teamOf(subscription)
+  if (!teamId) return null
+
+  const status = statusOf(subscription.status)
+  const row = {
+    stripeSubscriptionId: subscription.id,
+    stripePriceId: subscription.items.data[0]?.price?.id ?? '',
+    status,
+    interval: intervalOf(subscription),
+    seats: subscription.items.data[0]?.quantity ?? 1,
+    currentPeriodEnd: periodEnd(subscription),
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+  }
+  const customerId = idOf(subscription.customer)
+
+  await db.$transaction([
+    db.teamSubscription.upsert({ where: { teamId }, create: { teamId, ...row }, update: row }),
+    db.team.update({
+      where: { id: teamId },
+      data: { plan: PAID.includes(status) ? Plan.team : Plan.free, ...(customerId ? { stripeCustomerId: customerId } : {}) },
+    }),
+  ])
+  return teamId
+}
+
+async function endTeamSubscription(subscription: Stripe.Subscription): Promise<string | null> {
+  const teamId = await teamOf(subscription)
+  if (!teamId) return null
+  await db.$transaction([
+    db.teamSubscription.updateMany({
+      where: { teamId, stripeSubscriptionId: subscription.id },
+      data: { status: SubscriptionStatus.canceled, cancelAtPeriodEnd: false },
+    }),
+    db.team.update({ where: { id: teamId }, data: { plan: Plan.free } }),
+  ])
+  return teamId
 }

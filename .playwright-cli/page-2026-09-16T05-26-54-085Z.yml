@@ -1,0 +1,18 @@
+- generic [ref=e539]:
+  - generic [ref=e540]:
+    - banner [ref=e541]:
+      - paragraph [ref=e542]: Welcome back
+      - heading "Good to see you" [level=1] [ref=e543]
+      - paragraph [ref=e544]: Sign in to get back to your boards.
+    - generic [ref=e545]:
+      - generic [ref=e546]:
+        - generic [ref=e548]: Email
+        - textbox "Email" [active] [ref=e549]:
+          - /placeholder: you@company.com
+      - generic [ref=e550]:
+        - generic [ref=e552]: Password
+        - textbox "Password" [ref=e553]:
+          - /placeholder: ••••••••
+      - button "Sign in" [ref=e554] [cursor=pointer]
+    - button "Need an account? Sign up" [ref=e555] [cursor=pointer]
+  - paragraph [ref=e556]: Boards are private until you share their link, and only signed-in people can open one.

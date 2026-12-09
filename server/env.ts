@@ -29,6 +29,15 @@ export const env = {
   port: Number(process.env.PORT || 3001),
   production: process.env.NODE_ENV === 'production',
 
+  /**
+   * Local-only Premium. With DEV_PREMIUM=true every signed-in account is
+   * entitled as if it were subscribed, so the paid surfaces can be exercised
+   * without Stripe keys or a webhook tunnel. It is ignored outright under
+   * NODE_ENV=production: a flag left in a deployed .env must never be able
+   * to give the product away.
+   */
+  devPremium: process.env.DEV_PREMIUM === 'true' && process.env.NODE_ENV !== 'production',
+
   /** Google sign-in is optional; the email/password form works without it. */
   google:
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -53,6 +62,12 @@ export const env = {
           prices: {
             month: process.env.STRIPE_PRICE_MONTHLY || null,
             year: process.env.STRIPE_PRICE_YEARLY || null,
+          },
+          // The Team plan's per-seat prices. Optional: without them teams
+          // still work, on the free team limits, and cannot be upgraded.
+          teamPrices: {
+            month: process.env.STRIPE_TEAM_PRICE_MONTHLY || null,
+            year: process.env.STRIPE_TEAM_PRICE_YEARLY || null,
           },
         }
       : null,

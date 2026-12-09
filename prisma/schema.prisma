@@ -46,6 +46,8 @@ model User {
   memberships   BoardMember[]
   subscription  Subscription?
   aiUsage       AiUsage[]
+  teams         TeamMember[]
+  notifications Notification[]
 }
 
 model OAuthAccount {
@@ -84,7 +86,7 @@ model Board {
   id      String @id @default(cuid())
   name    String @db.VarChar(200)
   ownerId String
-  /// { elements, comments } — the whole document.
+  /// { elements, comments, docBlocks } — the canvas and the written document.
   doc     Json
 
   /// The /join/<token> link. Rotating it invalidates every link handed out.
@@ -92,14 +94,35 @@ model Board {
   /// What a person joining through the link is granted.
   shareRole    Role    @default(editor)
   shareEnabled Boolean @default(true)
+  /// The /p/<token> link: read-only, no account needed, embeddable. Null
+  /// while the owner has it switched off — turning it off kills the link,
+  /// and turning it on again mints a new one.
+  publicToken  String? @unique @db.VarChar(32)
+  /// The board's words as plain text, one line per thing that holds them
+  /// ("kind<TAB>id<TAB>text"), for search. Written whenever the room saves;
+  /// null for a board saved before search existed, filled on first search.
+  searchText   String? @db.MediumText
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  owner   User          @relation("BoardOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  members BoardMember[]
+  /// The team the board belongs to, or null for a personal board. Every
+  /// member of the team can open it (see server/boards/membership.ts).
+  teamId   String?
+  /// A folder within that team. Only ever set alongside teamId.
+  folderId String?
+
+  owner         User           @relation("BoardOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members       BoardMember[]
+  notifications Notification[]
+  /// A deleted team hands its boards back to whoever made them, rather than
+  /// taking everyone's work with it.
+  team    Team?         @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  folder  Folder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
 
   @@index([ownerId])
+  @@index([teamId])
+  @@index([folderId])
 }
 
 model BoardMember {
@@ -128,6 +151,8 @@ model BoardMember {
 enum Plan {
   free
   pro
+  /// Teams only — a person's own plan is never this.
+  team
 }
 
 /// Mirrors Stripe's subscription statuses. Entitlement is decided from this
@@ -184,4 +209,125 @@ model AiUsage {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, period])
+}
+
+/**
+ * ------------------------------------------------------------------ *
+ * Teams.
+ * A team is a shared place for boards: everyone in it can open every
+ * board in it, sorted into folders. It has its own plan, paid per seat,
+ * separate from any member's own.
+ * ------------------------------------------------------------------
+ */
+
+enum TeamRole {
+  /// Created the team. Billing, deleting the team, and everything admins do.
+  owner
+  /// Invites and removes people, manages folders, and owns every board.
+  admin
+  /// Opens and edits every board in the team.
+  member
+}
+
+model Team {
+  id   String @id @default(cuid())
+  name String @db.VarChar(120)
+
+  /// The /team/join/<token> link. Rotating it invalidates every copy.
+  inviteToken   String  @unique @db.VarChar(32)
+  inviteEnabled Boolean @default(true)
+
+  /// A cache of the team's subscription, written only by the webhook.
+  plan             Plan    @default(free)
+  /// The team's own Stripe customer — never a member's, so a team invoice
+  /// can never be mistaken for someone's personal subscription.
+  stripeCustomerId String? @unique @db.VarChar(64)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members      TeamMember[]
+  boards       Board[]
+  folders      Folder[]
+  subscription TeamSubscription?
+}
+
+model TeamMember {
+  teamId   String
+  userId   String
+  role     TeamRole @default(member)
+  joinedAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
+}
+
+/// One level deep, by design: a folder holds boards, not other folders.
+model Folder {
+  id        String   @id @default(cuid())
+  teamId    String
+  name      String   @db.VarChar(120)
+  createdAt DateTime @default(now())
+
+  team   Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  boards Board[]
+
+  @@index([teamId])
+}
+
+/// The Team plan's subscription, mirroring Subscription but billed per seat.
+model TeamSubscription {
+  id     String @id @default(cuid())
+  teamId String @unique
+
+  stripeSubscriptionId String             @unique @db.VarChar(64)
+  stripePriceId        String             @db.VarChar(64)
+  status               SubscriptionStatus
+  interval             String             @db.VarChar(10)
+  /// Seats billed — the quantity on the subscription, kept at the head count.
+  seats                Int                @default(1)
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+/**
+ * ------------------------------------------------------------------ *
+ * Notifications.
+ * Written by the sync server when a comment reply @mentions someone, and
+ * read from the inbox on the home screen. The actor is kept by name as well
+ * as id, so a notification still reads right after they rename or leave.
+ * ------------------------------------------------------------------
+ */
+
+model Notification {
+  id        String    @id @default(cuid())
+  /// Who it is for.
+  userId    String
+  boardId   String
+  actorId   String
+  actorName String    @db.VarChar(120)
+  /// Only "mention" so far.
+  kind      String    @db.VarChar(20)
+  /// The comment thread, for landing on it.
+  threadId  String    @db.VarChar(64)
+  /// The reply as written, trimmed to a preview.
+  body      String    @db.VarChar(500)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([boardId])
 }

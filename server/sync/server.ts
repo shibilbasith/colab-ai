@@ -29,14 +29,35 @@ import { AT_COOKIE } from '../env'
 import { verifyAccessToken } from '../auth/tokens'
 import { initialsOf } from '../users'
 import { setRoomBridge } from './rooms'
-import { applyDelta, SYNC_PATH, type ClientMessage, type ServerMessage } from '../../src/state/protocol'
-import type { CanvasElement, CommentThread, Peer } from '../../src/types'
+import {
+  applyDelta,
+  SYNC_PATH,
+  type ClientMessage,
+  type DocDelta,
+  type ServerMessage,
+} from '../../src/state/protocol'
+import type { CanvasElement, CommentThread, DocBlock, DocBlockType, Peer, ViewRect } from '../../src/types'
+import { emptyFacilitation, reduce, viewFor, type Facilitation } from '../../src/state/facilitation'
+import { MIN_EVERY, patchFor } from '../../src/lib/datasource'
+import { readSource } from '../sources/read'
+import { notifyMentions } from '../notifications/routes'
+import { boardSearchText } from '../../src/lib/searchtext'
 
 /** A laptop that sleeps or a yanked cable never sends a close frame. */
 const HEARTBEAT_MS = 15_000
 /** Close code for "this board is gone" — inside the 4000-4999 app range. */
 const BOARD_GONE = 4004
 const SAVE_DEBOUNCE_MS = 1500
+/** How often open boards are checked for live blocks that are due a re-read. */
+const SOURCE_TICK_MS = 30_000
+/** Per board per tick, so one board of a hundred live tables cannot starve the rest. */
+const SOURCE_BATCH = 8
+/** Generous for prose, but a ceiling: one block is one paragraph. */
+const DOC_BLOCK_MAX_HTML = 20_000
+const DOC_MAX_BLOCKS = 5_000
+const DOC_BLOCK_TYPES = new Set<DocBlockType>([
+  'p', 'h1', 'h2', 'h3', 'bullet', 'numbered', 'todo', 'toggle', 'quote', 'callout', 'code', 'divider',
+])
 
 interface Member {
   socket: WebSocket
@@ -53,15 +74,82 @@ interface Room {
   template: string | null
   elements: CanvasElement[] | null
   comments: CommentThread[]
+  /** The written document beside the canvas, in reading order. */
+  docBlocks: DocBlock[]
+  /** The shared timer. Not saved. */
+  facil: Facilitation
   members: Map<WebSocket, Member>
   saveTimer?: NodeJS.Timeout
   dirty: boolean
+  /** Live blocks being re-read right now, so a tick and a click do not both fetch. */
+  refreshing: Set<string>
 }
 
 interface BoardDoc {
   elements: CanvasElement[] | null
   comments: CommentThread[]
+  docBlocks?: DocBlock[]
   template?: string
+}
+
+/**
+ * Keep only well-formed blocks. The HTML itself is sanitised by every client
+ * before it is rendered; this bounds the shape and the size of what the room
+ * will hold and write back.
+ */
+function cleanDocDelta(delta: DocDelta | undefined): DocDelta | null {
+  if (!delta || !Array.isArray(delta.upserts) || !Array.isArray(delta.removes) || !Array.isArray(delta.order)) {
+    return null
+  }
+  const upserts: DocBlock[] = []
+  for (const b of delta.upserts) {
+    if (!b || typeof b.id !== 'string' || !DOC_BLOCK_TYPES.has(b.type)) continue
+    if (typeof b.html !== 'string' || b.html.length > DOC_BLOCK_MAX_HTML) continue
+    upserts.push({
+      id: b.id.slice(0, 64),
+      type: b.type,
+      html: b.html,
+      ...(b.type === 'todo' ? { checked: !!b.checked } : {}),
+      ...(typeof b.icon === 'string' && b.icon ? { icon: b.icon.slice(0, 16) } : {}),
+      ...(b.indent ? { indent: Math.max(0, Math.min(3, Math.floor(Number(b.indent)) || 0)) } : {}),
+      author: String(b.author ?? '').slice(0, 64),
+      updatedAt: Number(b.updatedAt) || Date.now(),
+    })
+  }
+  return {
+    upserts,
+    removes: delta.removes.filter((id) => typeof id === 'string'),
+    order: delta.order.filter((id) => typeof id === 'string').slice(0, DOC_MAX_BLOCKS),
+  }
+}
+
+/**
+ * Replies in `next` that were not in `prev`, written by this connection, that
+ * mention someone. Only the sender's own new replies count: the comment list
+ * travels whole, and re-sending someone else's reply must not notify again.
+ */
+function newMentions(prev: CommentThread[], next: CommentThread[], authorPeerId: string) {
+  const seen = new Set<string>()
+  for (const t of prev) for (const r of t.replies ?? []) seen.add(r.id)
+  const out: { threadId: string; body: string; mentions: string[] }[] = []
+  for (const t of next) {
+    if (!t || !Array.isArray(t.replies)) continue
+    for (const r of t.replies) {
+      if (!r || seen.has(r.id) || r.authorId !== authorPeerId) continue
+      if (!Array.isArray(r.mentions) || !r.mentions.length) continue
+      out.push({ threadId: String(t.id), body: String(r.body ?? ''), mentions: r.mentions.filter((m) => typeof m === 'string') })
+    }
+  }
+  return out
+}
+
+/** A viewport rectangle, or nothing: four finite numbers with a positive size. */
+function cleanView(view: unknown): ViewRect | null {
+  if (!view || typeof view !== 'object') return null
+  const { x, y, w, h } = view as Record<string, unknown>
+  const ok = [x, y, w, h].every((n) => typeof n === 'number' && Number.isFinite(n))
+  if (!ok || (w as number) <= 0 || (h as number) <= 0) return null
+  return { x: x as number, y: y as number, w: w as number, h: h as number }
 }
 
 export function createSyncServer(app: FastifyInstance) {
@@ -103,6 +191,24 @@ export function createSyncServer(app: FastifyInstance) {
       room.members.clear()
       app.log.info(`[board ${boardId}] room closed — board deleted`)
     },
+
+    // Writes are checked against member.role, so updating it here is what
+    // actually changes what they can do; the message tells their UI.
+    setRole: (boardId, userId, role) => {
+      const room = rooms.get(boardId)
+      if (!room) return
+      for (const [socket, member] of room.members) {
+        if (member.peer.userId !== userId) continue
+        if (!role) {
+          socket.close()
+          continue
+        }
+        member.role = role
+        member.peer = { ...member.peer, role }
+        send(socket, { t: 'role', role })
+        broadcast(room, { t: 'presence', peer: member.peer }, socket)
+      }
+    },
   })
 
   const send = (socket: WebSocket, msg: ServerMessage) => {
@@ -125,10 +231,14 @@ export function createSyncServer(app: FastifyInstance) {
           doc: {
             elements: room.elements,
             comments: room.comments,
+            docBlocks: room.docBlocks,
             // Kept so a board nobody has opened yet still knows what it was
             // created from, even after an empty save.
             ...(room.template ? { template: room.template } : {}),
           } as never,
+          // Kept beside the document so search reads one text column, not
+          // every board's JSON — which can hold whole images.
+          searchText: boardSearchText(room),
         },
       })
     } catch (error) {
@@ -164,8 +274,12 @@ export function createSyncServer(app: FastifyInstance) {
       template: typeof doc.template === 'string' ? doc.template : null,
       elements: Array.isArray(doc.elements) ? doc.elements : null,
       comments: Array.isArray(doc.comments) ? doc.comments : [],
+      docBlocks: Array.isArray(doc.docBlocks) ? doc.docBlocks : [],
+      // A timer does not outlive the room.
+      facil: emptyFacilitation(),
       members: new Map(),
       dirty: false,
+      refreshing: new Set(),
     }
     rooms.set(boardId, room)
     return room
@@ -240,6 +354,8 @@ export function createSyncServer(app: FastifyInstance) {
       cursor: null,
       selection: [],
       tool: 'select',
+      docBlock: null,
+      docCaret: null,
       lastSeen: Date.now(),
     }
 
@@ -261,6 +377,8 @@ export function createSyncServer(app: FastifyInstance) {
       template: room.template,
       elements: room.elements,
       comments: room.comments,
+      docBlocks: room.docBlocks,
+      facil: viewFor(room.facil, Date.now(), user.id),
     })
     broadcast(room, { t: 'joined', peer }, socket)
     log(room, `${user.name} joined`)
@@ -277,12 +395,15 @@ export function createSyncServer(app: FastifyInstance) {
         case 'presence': {
           // Only the volatile fields are taken from the client; identity and
           // role are re-stamped from what the server already decided.
-          const { cursor, selection, tool } = msg.presence ?? {}
+          const { cursor, selection, tool, docBlock, docCaret, view } = msg.presence ?? {}
           member.peer = {
             ...member.peer,
             cursor: cursor ?? null,
             selection: Array.isArray(selection) ? selection : [],
             tool: tool ?? member.peer.tool,
+            docBlock: typeof docBlock === 'string' ? docBlock.slice(0, 64) : null,
+            docCaret: typeof docCaret === 'number' && docCaret >= 0 ? Math.floor(docCaret) : null,
+            view: cleanView(view),
             lastSeen: Date.now(),
           }
           broadcast(room, { t: 'presence', peer: member.peer }, socket)
@@ -296,12 +417,30 @@ export function createSyncServer(app: FastifyInstance) {
           broadcast(room, { t: 'ops', from: peer.id, delta: msg.delta }, socket)
           break
 
-        case 'comments':
+        case 'docOps': {
+          if (!canEdit(member.role)) return send(socket, { t: 'denied', reason: 'read_only' })
+          const delta = cleanDocDelta(msg.delta)
+          if (!delta) return
+          room.docBlocks = applyDelta(room.docBlocks, delta).slice(0, DOC_MAX_BLOCKS)
+          scheduleSave(room)
+          broadcast(room, { t: 'docOps', from: peer.id, delta }, socket)
+          break
+        }
+
+        case 'comments': {
           if (!canComment(member.role)) return send(socket, { t: 'denied', reason: 'no_comments' })
+          if (!Array.isArray(msg.comments)) return
+          const mentioned = newMentions(room.comments, msg.comments, member.peer.id)
+          if (mentioned.length) {
+            void notifyMentions(room.boardId, { id: user.id, name: user.name }, mentioned).catch((error) => {
+              app.log.error({ err: error, boardId: room.boardId }, 'mention notification failed')
+            })
+          }
           room.comments = msg.comments
           scheduleSave(room)
           broadcast(room, { t: 'comments', from: peer.id, comments: msg.comments }, socket)
           break
+        }
 
         case 'rename': {
           if (!canEdit(member.role)) return send(socket, { t: 'denied', reason: 'read_only' })
@@ -316,6 +455,33 @@ export function createSyncServer(app: FastifyInstance) {
           broadcast(room, { t: 'rename', from: peer.id, name }, socket)
           break
         }
+
+        case 'facil': {
+          const actor = { userId: user.id, name: user.name, role: member.role }
+          const next = reduce(room.facil, msg.action, actor, Date.now())
+          // Refused or a no-op: nothing to tell anyone. The UI only offers
+          // what the role allows, so this is a stale tab, not a person.
+          if (!next) return
+          room.facil = next
+          // One view per person: while a vote is open, each sees only their own dots.
+          const now = Date.now()
+          for (const [other, m] of room.members) {
+            send(other, { t: 'facil', view: viewFor(room.facil, now, m.peer.userId) })
+          }
+          break
+        }
+
+        case 'summon':
+          // Moving everyone's camera is running the session, which is the
+          // editors' job — the same line the timer draws.
+          if (!canEdit(member.role)) return
+          broadcast(room, { t: 'summon', peerId: member.peer.id, name: member.peer.name }, socket)
+          break
+
+        case 'refreshSource':
+          if (!canEdit(member.role)) return send(socket, { t: 'denied', reason: 'read_only' })
+          if (typeof msg.id === 'string') void refreshSource(room, msg.id)
+          break
 
         case 'full':
           if (!canEdit(member.role)) return send(socket, { t: 'denied', reason: 'read_only' })
@@ -350,6 +516,71 @@ export function createSyncServer(app: FastifyInstance) {
   const log = (room: Room, line: string) =>
     app.log.info(`[board ${room.boardId}] ${line} — ${room.members.size} connected`)
 
+  /* ----------------------------- live sources ---------------------------- */
+
+  /**
+   * Re-read one live block and put the result on the board. The room is the
+   * only writer: however many people have the board open, the link is read
+   * once, and everyone receives the new rows as an ordinary change.
+   *
+   * A failure is written onto the block too — its time and its reason — so
+   * the panel can say what went wrong, and so a broken link waits for its
+   * next turn instead of being retried every tick.
+   */
+  async function refreshSource(room: Room, id: string) {
+    const source = liveBlock(room, id)?.source
+    if (!source || room.refreshing.has(id)) return
+    room.refreshing.add(id)
+    try {
+      const result = await readSource(source.url, source.path)
+      // Read again: the board moved on while the link was being fetched, and
+      // the block may have been moved, edited, disconnected or deleted.
+      const el = liveBlock(room, id)
+      if (!el?.source || rooms.get(room.boardId) !== room) return
+
+      const ok = !('error' in result)
+      const patch = ok ? patchFor(el, result.data) : {}
+      const next = {
+        ...el,
+        ...patch,
+        source: { ...el.source, fetchedAt: Date.now(), error: ok ? null : result.error },
+        updatedAt: Date.now(),
+      } as CanvasElement
+
+      room.elements = (room.elements ?? []).map((e) => (e.id === id ? next : e))
+      scheduleSave(room)
+      broadcast(room, { t: 'ops', from: 'server', delta: { upserts: [next], removes: [], order: room.elements.map((e) => e.id) } })
+      broadcast(room, { t: 'sourceRefreshed', id, ok })
+    } finally {
+      room.refreshing.delete(id)
+    }
+  }
+
+  function liveBlock(room: Room, id: string) {
+    const el = room.elements?.find((e) => e.id === id)
+    return el && el.family === 'block' && (el.kind === 'table' || el.kind === 'chart') ? el : null
+  }
+
+  // Only boards someone has open are refreshed: nobody is looking at the
+  // others, and they catch up within a tick of being opened.
+  const sourceTicker = setInterval(() => {
+    const now = Date.now()
+    for (const room of rooms.values()) {
+      if (!room.members.size || !room.elements) continue
+      let started = 0
+      for (const el of room.elements) {
+        if (started >= SOURCE_BATCH) break
+        if (el.family !== 'block' || (el.kind !== 'table' && el.kind !== 'chart')) continue
+        const source = el.source
+        if (!source?.every || room.refreshing.has(el.id)) continue
+        if (now - (source.fetchedAt ?? 0) < Math.max(MIN_EVERY, source.every)) continue
+        started++
+        void refreshSource(room, el.id)
+      }
+    }
+  }, SOURCE_TICK_MS)
+  sourceTicker.unref?.()
+
   /* ------------------------------ heartbeat ----------------------------- */
 
   // Drop connections that stopped answering rather than leaving ghosts in the
@@ -371,6 +602,7 @@ export function createSyncServer(app: FastifyInstance) {
   /** Flush every open room — for SIGTERM, where the debounce will not fire. */
   const shutdown = async () => {
     clearInterval(heartbeat)
+    clearInterval(sourceTicker)
     for (const room of rooms.values()) clearTimeout(room.saveTimer)
     await Promise.all([...rooms.values()].map(flush))
   }

@@ -26,7 +26,13 @@ const adapter = new PrismaMariaDb({
   // cannot be verified. The connection is encrypted either way.
   ...(env.database.ssl
     ? { ssl: env.database.ca ? { ca: env.database.ca } : { rejectUnauthorized: false } }
-    : {}),
+    : // MySQL 8 defaults to caching_sha2_password. The first login of a user
+      // the server has no cached hash for sends the password RSA-encrypted,
+      // and the driver will not ask the server for that public key unless it
+      // is told to — otherwise every connection fails at the handshake and
+      // the pool reports a timeout with no connections at all. Over TLS the
+      // exchange is already encrypted and the key is never needed.
+      { allowPublicKeyRetrieval: true }),
 })
 
 export const db = new PrismaClient({ adapter })

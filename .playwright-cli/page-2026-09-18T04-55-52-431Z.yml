@@ -1,0 +1,81 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic: Onboarding emails feel generic
+        - generic:
+          - generic:
+            - generic: Pricing page confuses teams
+        - generic:
+          - generic:
+            - generic: SSO missing blocks enterprise
+        - generic:
+          - generic:
+            - generic: Mobile app crashes on login
+        - generic:
+          - generic:
+            - generic: Too many clicks to invite
+        - generic:
+          - generic:
+            - generic: Annual plan discount unclear
+        - generic:
+          - generic:
+            - generic: Slow board load on big canvases
+        - generic:
+          - generic:
+            - generic: No audit log for admins
+        - generic:
+          - generic:
+            - generic: When a refund request comes in, support checks if it's within 30 days. If yes, refund automatically. If not, escalate to a manager who approves or denies. Then notify the customer.
+    - img
+  - menu "Selection actions" [ref=e6]:
+    - generic [ref=e7]:
+      - menuitem "Cut Ctrl X" [active] [ref=e8] [cursor=pointer]:
+        - generic [ref=e9]: Cut
+        - generic [ref=e10]: Ctrl X
+      - menuitem "Copy Ctrl C" [ref=e11] [cursor=pointer]:
+        - generic [ref=e12]: Copy
+        - generic [ref=e13]: Ctrl C
+      - menuitem "Paste Ctrl V" [ref=e14] [cursor=pointer]:
+        - generic [ref=e15]: Paste
+        - generic [ref=e16]: Ctrl V
+      - menuitem "Duplicate Ctrl D" [ref=e17] [cursor=pointer]:
+        - generic [ref=e18]: Duplicate
+        - generic [ref=e19]: Ctrl D
+      - menuitem "Select all Ctrl A" [ref=e20] [cursor=pointer]:
+        - generic [ref=e21]: Select all
+        - generic [ref=e22]: Ctrl A
+      - separator [ref=e23]
+      - menuitem "Ask AI" [ref=e24] [cursor=pointer]:
+        - generic [ref=e25]: Ask AI
+        - img [ref=e26]
+      - separator [ref=e28]
+      - menuitem "Copy/Paste As" [ref=e29] [cursor=pointer]:
+        - generic [ref=e30]: Copy/Paste As
+        - img [ref=e31]
+      - menuitem "Export selection Ctrl ⇧ E" [ref=e33] [cursor=pointer]:
+        - generic [ref=e34]: Export selection
+        - generic [ref=e35]: Ctrl ⇧ E
+      - separator [ref=e36]
+      - menuitem "Add comment Ctrl ⇧ M" [ref=e37] [cursor=pointer]:
+        - generic [ref=e38]: Add comment
+        - generic [ref=e39]: Ctrl ⇧ M
+      - menuitem "Create frame ⇧ F" [ref=e40] [cursor=pointer]:
+        - generic [ref=e41]: Create frame
+        - generic [ref=e42]: ⇧ F
+      - menuitem "Group Ctrl G" [ref=e43] [cursor=pointer]:
+        - generic [ref=e44]: Group
+        - generic [ref=e45]: Ctrl G
+      - separator [ref=e46]
+      - menuitem "Change order" [ref=e47] [cursor=pointer]:
+        - generic [ref=e48]: Change order
+        - img [ref=e49]
+      - menuitem "Change shape" [disabled] [ref=e51]:
+        - generic [ref=e52]: Change shape
+        - img [ref=e53]
+      - separator [ref=e55]
+      - menuitem "Delete ⌫" [ref=e56] [cursor=pointer]:
+        - generic [ref=e57]: Delete
+        - generic [ref=e58]: ⌫

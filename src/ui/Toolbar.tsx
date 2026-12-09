@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { askAi } from '../ai/gate'
+import { loadRecentEmoji, rememberEmoji } from '../lib/emoji'
 import { useStore } from '../state/store'
 import { useTransient } from '../state/transient'
 import type { ArrowType, BlockKind, Tool } from '../types'
@@ -15,10 +16,12 @@ import {
   IconCursor,
   IconDiamond,
   IconDots,
+  IconEmoji,
   IconEraser,
   IconFrame,
-  IconGauge,
   IconHand,
+  IconImport,
+  IconLink,
   IconImage,
   IconLine,
   IconLock,
@@ -29,6 +32,7 @@ import {
   IconTable,
   IconText,
 } from './Icons'
+import { EmojiPicker } from './EmojiPicker'
 
 type IconCmp = (p: { size?: number }) => React.JSX.Element
 
@@ -78,15 +82,19 @@ const MORE: ToolDef[] = [
 
 const ANALYTICS: ToolDef = { tool: 'analytics', label: 'Analytics block', key: 'B', Icon: IconChart }
 
+const EMOJI: ToolDef = { tool: 'emoji', label: 'Emoji', key: 'M', Icon: IconEmoji }
+
+/**
+ * What the analytics button offers. The metric card, revenue summary and
+ * insight blocks still render — boards and the assistant both still make
+ * them — but they are no longer something you place by hand.
+ */
 const BLOCK_MENU: { kind: BlockKind; label: string; hint: string; Icon: IconCmp }[] = [
-  { kind: 'kpi', label: 'Metric card', hint: 'A single number with trend', Icon: IconGauge },
-  { kind: 'revenue', label: 'Revenue summary', hint: 'Total plus period breakdown', Icon: IconChart },
-  { kind: 'chart', label: 'Chart', hint: 'Bar, line, area or donut', Icon: IconChart },
+  { kind: 'chart', label: 'Chart', hint: 'Bar, line, area, pie, radar, funnel…', Icon: IconChart },
   { kind: 'table', label: 'Table', hint: 'Rows of structured data', Icon: IconTable },
-  { kind: 'insight', label: 'Insight', hint: 'Written takeaway', Icon: IconComment },
 ]
 
-type MenuId = 'shapes' | 'arrow' | 'more' | 'analytics'
+type MenuId = 'shapes' | 'arrow' | 'more' | 'analytics' | 'emoji'
 
 /** The label + keycap that rises above a toolbar button on hover. */
 function Tip({ label, hint }: { label: string; hint?: string }) {
@@ -117,12 +125,17 @@ export function Toolbar() {
   const canEdit = useStore((s) => s.canEdit())
   const arrowType = useStore((s) => s.style.arrowType ?? 'sharp')
   const setPendingBlock = useTransient((s) => s.setPendingBlock)
+  const pendingEmoji = useTransient((s) => s.pendingEmoji)
+  const setPendingEmoji = useTransient((s) => s.setPendingEmoji)
   const aiOpen = useTransient((s) => s.aiOpen)
   const aiLock = useStore((s) => s.aiLock)
 
   const [menu, setMenu] = useState<MenuId | null>(null)
   /** The shape the group button offers on a plain click — the last one used. */
   const [lastShape, setLastShape] = useState<ToolDef>(SHAPES[0])
+  const [recentEmoji, setRecentEmoji] = useState<string[]>(loadRecentEmoji)
+  /** Set while the picker is swapping the glyph on an emoji already placed. */
+  const replaceEmoji = useRef<string | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
   // A shape picked by keyboard should show up on the group button too.
@@ -133,6 +146,17 @@ export function Toolbar() {
 
   useEffect(() => {
     const openAnalytics = () => setMenu('analytics')
+    const openEmoji = (e: Event) => {
+      // A double-click on a placed emoji asks the picker to replace that one.
+      replaceEmoji.current = (e as CustomEvent<{ replace?: string }>).detail?.replace ?? null
+      setMenu('emoji')
+    }
+    // A glyph dragged onto the canvas never passed through `pickEmoji`, so the
+    // drop is what tells the recents list it was used.
+    const usedEmoji = (e: Event) => {
+      const char = (e as CustomEvent<{ char: string }>).detail?.char
+      if (char) setRecentEmoji((r) => rememberEmoji(char, r))
+    }
     const onPointerDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setMenu(null)
     }
@@ -141,10 +165,14 @@ export function Toolbar() {
     }
 
     window.addEventListener('colab:open-analytics', openAnalytics)
+    window.addEventListener('colab:open-emoji', openEmoji)
+    window.addEventListener('colab:emoji-used', usedEmoji)
     window.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('colab:open-analytics', openAnalytics)
+      window.removeEventListener('colab:open-emoji', openEmoji)
+      window.removeEventListener('colab:emoji-used', usedEmoji)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('keydown', onKeyDown)
     }
@@ -169,6 +197,25 @@ export function Toolbar() {
     setTool('arrow')
   }
 
+  /**
+   * A picked glyph either replaces the one that opened the picker, or arms the
+   * emoji tool so the next canvas click stamps it.
+   */
+  const pickEmoji = (char: string) => {
+    setRecentEmoji((r) => rememberEmoji(char, r))
+    const target = replaceEmoji.current
+    if (target) {
+      const s = useStore.getState()
+      s.pushHistory('Change emoji')
+      s.updateElement(target, { emoji: char })
+      replaceEmoji.current = null
+    } else {
+      setPendingEmoji(char)
+      setTool('emoji')
+    }
+    setMenu(null)
+  }
+
   /** Tools a viewer may still use; the rest are dimmed out for them. */
   const allowed = (t: Tool) => canEdit || t === 'select' || t === 'hand' || t === 'comment'
 
@@ -180,6 +227,7 @@ export function Toolbar() {
     <button
       key={item.tool}
       className="tool-btn"
+      data-tool={item.tool}
       data-active={tool === item.tool}
       disabled={!allowed(item.tool)}
       onClick={() => pick(item.tool)}
@@ -192,11 +240,11 @@ export function Toolbar() {
 
   return (
     <div ref={rootRef} className="pointer-events-none absolute bottom-4 left-1/2 z-40 -translate-x-1/2">
-      <div className="island pointer-events-auto flex items-center gap-0.5 p-1.5" data-interactive>
+      <div className="toolbar-bar island pointer-events-auto flex items-center gap-0.5 p-1.5" data-interactive>
         {plainBtn(SELECT)}
         {plainBtn(HAND)}
 
-        <span className="mx-1 h-6 w-px bg-[var(--color-line)]" />
+        <span className="tool-sep mx-1 h-6 w-px bg-[var(--color-line)]" />
 
         {/* Shapes — one button standing in for four tools. */}
         <span className="relative">
@@ -262,6 +310,42 @@ export function Toolbar() {
 
         {MAIN.map(plainBtn)}
 
+        {/* Emoji — the button opens a picker, then the click chooses a spot. */}
+        <span className="relative">
+          <button
+            className="tool-btn"
+            data-menu
+            data-active={tool === 'emoji'}
+            disabled={!canEdit}
+            onClick={() => {
+              replaceEmoji.current = null
+              setTool('emoji')
+              setMenu((m) => (m === 'emoji' ? null : 'emoji'))
+            }}
+            style={canEdit ? undefined : { opacity: 0.3, pointerEvents: 'none' }}
+          >
+            {/* Once a glyph is armed the button wears it, so the loaded tool
+                is readable without opening the picker again. */}
+            {tool === 'emoji' && pendingEmoji ? (
+              <span className="tool-btn-emoji">{pendingEmoji}</span>
+            ) : (
+              <EMOJI.Icon size={18} />
+            )}
+            <Tip label={EMOJI.label} hint={EMOJI.key} />
+          </button>
+          {menu === 'emoji' && (
+            <EmojiPicker
+              recent={recentEmoji}
+              onPick={pickEmoji}
+              hint={
+                replaceEmoji.current
+                  ? 'Pick one to swap the emoji you double-clicked.'
+                  : 'Pick one, then click the canvas — or drag it straight there.'
+              }
+            />
+          )}
+        </span>
+
         {/* Analytics keeps its own picker — the tool is the menu. */}
         <span className="relative">
           <button
@@ -292,7 +376,7 @@ export function Toolbar() {
                     setMenu(null)
                   }}
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[var(--color-brand-50)] text-[var(--color-brand-600)]">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[var(--color-brand-50)] text-[var(--color-brand-text)]">
                     <item.Icon size={15} />
                   </span>
                   <span className="min-w-0">
@@ -306,11 +390,58 @@ export function Toolbar() {
               <p className="px-2 pt-1 pb-1 text-[10.5px] text-[var(--color-ink-400)]">
                 Pick one, then click anywhere on the canvas to drop it.
               </p>
+
+              <div className="my-1 h-px bg-[var(--color-line)]" />
+
+              {/* Not a "pick then click": the file decides how big the table
+                  is, so it places itself as soon as it has been read. */}
+              <button
+                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition hover:bg-[var(--color-brand-50)]"
+                onClick={() => {
+                  setPendingBlock(null)
+                  setMenu(null)
+                  setTool('select')
+                  window.dispatchEvent(new CustomEvent('colab:import-data'))
+                }}
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[var(--color-brand-50)] text-[var(--color-brand-text)]">
+                  <IconImport size={15} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[12.5px] font-semibold text-[var(--color-ink-900)]">
+                    Import a spreadsheet
+                  </span>
+                  <span className="block truncate text-[11px] text-[var(--color-ink-400)]">
+                    A .csv or .tsv, read straight into a table
+                  </span>
+                </span>
+              </button>
+              <button
+                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition hover:bg-[var(--color-brand-50)]"
+                onClick={() => {
+                  setPendingBlock(null)
+                  setMenu(null)
+                  setTool('select')
+                  window.dispatchEvent(new CustomEvent('colab:table-from-link'))
+                }}
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[var(--color-brand-50)] text-[var(--color-brand-text)]">
+                  <IconLink size={15} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[12.5px] font-semibold text-[var(--color-ink-900)]">
+                    Table from a link
+                  </span>
+                  <span className="block truncate text-[11px] text-[var(--color-ink-400)]">
+                    A Google Sheet, CSV or JSON API, kept up to date
+                  </span>
+                </span>
+              </button>
             </div>
           )}
         </span>
 
-        <span className="mx-1 h-6 w-px bg-[var(--color-line)]" />
+        <span className="tool-sep mx-1 h-6 w-px bg-[var(--color-line)]" />
 
         {plainBtn(COMMENT)}
 
@@ -345,10 +476,10 @@ export function Toolbar() {
 
         {canEdit && (
           <>
-            <span className="mx-1 h-6 w-px bg-[var(--color-line)]" />
+            <span className="tool-sep mx-1 h-6 w-px bg-[var(--color-line)]" />
             <button className="ai-btn" data-active={aiOpen} onClick={askAi}>
               <IconSparkle size={14} />
-              Ask AI
+              <span className="ai-btn-label">Ask AI</span>
               {/* A crown rather than a disabled button: the entry point still
                   works, and what it opens explains the price. */}
               {aiLock && <IconCrown size={12} />}

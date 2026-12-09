@@ -9,23 +9,28 @@
 
 import { useRef } from 'react'
 import { Chart, Sparkline } from '../charts/Chart'
+import { HandFrame } from '../charts/marks'
+import { hashSeed } from '../lib/id'
 import { useAutoFocus } from '../lib/useAutoFocus'
 import { onPaper, themed } from '../lib/theme'
 import { withAlpha } from '../lib/colors'
+import { describeEmoji } from '../lib/emoji'
 import { signedPercent } from '../lib/format'
 import { useStore } from '../state/store'
 import type {
   ChartElement,
+  EmojiElement,
   FrameElement,
   ImageElement,
   InsightElement,
   KpiElement,
   RevenueElement,
   StickyElement,
-  TableElement,
   TextElement,
 } from '../types'
 import { BlockEditor } from './BlockEditor'
+import { useStaticRender } from './StaticRender'
+import { LiveBadge } from '../ui/Sources'
 
 /* -------------------------------- sticky -------------------------------- */
 
@@ -33,6 +38,8 @@ export function StickyNote({ el, editing }: { el: StickyElement; editing: boolea
   const update = useStore((s) => s.updateElement)
   const theme = useStore((s) => s.resolvedTheme)
   const ink = onPaper(theme)
+  // The invitation is for people who can take it up — not a viewer, not the public page.
+  const canEdit = useStore((s) => s.canEdit())
 
   return (
     <div
@@ -63,7 +70,7 @@ export function StickyNote({ el, editing }: { el: StickyElement; editing: boolea
             fontWeight: el.handwritten ? 600 : 450,
           }}
         >
-          {el.text || 'Double-click to write'}
+          {el.text || (canEdit ? 'Double-click to write' : '')}
         </div>
       )}
     </div>
@@ -116,15 +123,24 @@ export function TextBlock({ el, editing }: { el: TextElement; editing: boolean }
 
 export function KpiCard({ el }: { el: KpiElement }) {
   const theme = useStore((s) => s.resolvedTheme)
+  const drawn = el.sketch !== false
+  const seed = hashSeed(el.id)
   // For an inverted metric like churn, a fall is the good news.
   const good = el.invertDelta ? (el.delta ?? 0) <= 0 : (el.delta ?? 0) >= 0
   return (
-    <div className="block-card flex h-full w-full flex-col justify-between p-4">
+    <div
+      className={`block-card relative flex h-full w-full flex-col justify-between p-4 ${drawn ? 'block-card-drawn' : ''}`}
+    >
+      {drawn && <HandFrame w={el.w} h={el.h} seed={seed} color="var(--color-line-strong)" />}
       <div className="flex items-start justify-between gap-2">
-        <span className="truncate text-[12px] font-medium text-[var(--color-ink-500)]">{el.label}</span>
+        <span
+          className={`truncate text-[var(--color-ink-500)] ${drawn ? 'hand text-[15px] font-semibold' : 'text-[12px] font-medium'}`}
+        >
+          {el.label}
+        </span>
         {el.delta !== null && (
           <span
-            className="tnum shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+            className={`tnum shrink-0 px-1.5 py-0.5 text-[10px] font-semibold ${drawn ? 'hand-chip text-[12px]' : 'rounded-full'}`}
             style={{
               background: good
                 ? theme === 'dark' ? 'rgba(16,185,129,0.18)' : 'rgba(16,185,129,0.12)'
@@ -139,16 +155,29 @@ export function KpiCard({ el }: { el: KpiElement }) {
         )}
       </div>
 
-      <div className="tnum mt-1 truncate text-[26px] leading-none font-semibold tracking-[-0.02em] text-[var(--color-ink-900)]">
+      <div
+        className={`mt-1 truncate leading-none font-semibold text-[var(--color-ink-900)] ${
+          drawn ? 'hand text-[34px]' : 'tnum text-[26px] tracking-[-0.02em]'
+        }`}
+      >
         {el.value}
       </div>
 
       {el.spark ? (
         <div className="mt-2 -mb-1">
-          <Sparkline data={el.spark} width={Math.max(40, el.w - 32)} height={34} color={el.accent} />
+          <Sparkline
+            data={el.spark}
+            width={Math.max(40, el.w - 32)}
+            height={34}
+            color={el.accent}
+            sketchy={drawn}
+            seed={seed}
+          />
         </div>
       ) : (
-        <div className="text-[11px] text-[var(--color-ink-400)]">{el.caption ?? ''}</div>
+        <div className={`text-[var(--color-ink-400)] ${drawn ? 'hand text-[13px]' : 'text-[11px]'}`}>
+          {el.caption ?? ''}
+        </div>
       )}
     </div>
   )
@@ -157,27 +186,76 @@ export function KpiCard({ el }: { el: KpiElement }) {
 /* -------------------------------- revenue ------------------------------- */
 
 export function RevenueCard({ el }: { el: RevenueElement }) {
-  const accent = themed(el.accent, useStore((s) => s.resolvedTheme))
+  const theme = useStore((s) => s.resolvedTheme)
+  const accent = themed(el.accent, theme)
+  const drawn = el.sketch !== false
+  const seed = hashSeed(el.id)
   return (
-    <div className="block-card flex h-full w-full flex-col p-4">
-      <div className="relative overflow-hidden rounded-xl border border-[var(--color-line)] p-4">
-        <div className="text-[12px] font-medium text-[var(--color-ink-500)]">{el.title}</div>
-        <div className="tnum mt-1.5 text-[30px] leading-none font-semibold tracking-[-0.025em] text-[var(--color-ink-900)]">
+    <div className={`block-card relative flex h-full w-full flex-col p-4 ${drawn ? 'block-card-drawn' : ''}`}>
+      {drawn && <HandFrame w={el.w} h={el.h} seed={seed} color="var(--color-line-strong)" />}
+
+      <div
+        className={`relative overflow-hidden p-4 ${
+          drawn ? 'hand-box' : 'rounded-xl border border-[var(--color-line)]'
+        }`}
+      >
+        <div className={`text-[var(--color-ink-500)] ${drawn ? 'hand text-[15px] font-semibold' : 'text-[12px] font-medium'}`}>
+          {el.title}
+        </div>
+        <div
+          className={`mt-1.5 leading-none font-semibold text-[var(--color-ink-900)] ${
+            drawn ? 'hand text-[38px]' : 'tnum text-[30px] tracking-[-0.025em]'
+          }`}
+        >
           {el.total}
         </div>
-        {/* A quiet coin motif, echoing the reference report card. */}
-        <div
-          className="pointer-events-none absolute -right-3 -bottom-4 h-20 w-20 rotate-12 rounded-2xl"
-          style={{ background: `linear-gradient(140deg, ${accent}, ${withAlpha(accent, 0.55)})`, opacity: 0.9 }}
-        />
-        <div className="pointer-events-none absolute right-6 bottom-4 text-[22px] font-bold text-white/90">$</div>
+        {/* A coin in the corner. Ruled: a gradient tile. Drawn: a scrawled
+            circle with the currency mark inside it, the way anyone doodles
+            money in a margin. */}
+        {drawn ? (
+          <div
+            className="pointer-events-none absolute -right-2 -bottom-3 grid h-16 w-16 -rotate-6 place-items-center"
+            style={{
+              border: `2px solid ${accent}`,
+              borderRadius: '48% 52% 45% 55% / 55% 45% 55% 45%',
+              color: accent,
+            }}
+          >
+            <span className="hand text-[26px] font-bold">$</span>
+          </div>
+        ) : (
+          <>
+            <div
+              className="pointer-events-none absolute -right-3 -bottom-4 h-20 w-20 rotate-12 rounded-2xl"
+              style={{ background: `linear-gradient(140deg, ${accent}, ${withAlpha(accent, 0.55)})`, opacity: 0.9 }}
+            />
+            <div className="pointer-events-none absolute right-6 bottom-4 text-[22px] font-bold text-white/90">$</div>
+          </>
+        )}
       </div>
 
       <div className="mt-3 grid flex-1 grid-cols-3 gap-2.5">
-        {el.breakdown.slice(0, 3).map((b) => (
-          <div key={b.label} className="rounded-xl border border-[var(--color-line)] px-3 py-2.5">
-            <div className="truncate text-[11px] text-[var(--color-ink-500)]">{b.label}</div>
-            <div className="tnum mt-1 truncate text-[17px] font-semibold text-[var(--color-ink-900)]">{b.value}</div>
+        {el.breakdown.slice(0, 3).map((b, i) => (
+          <div
+            key={b.label}
+            className={`px-3 py-2.5 ${
+              drawn
+                ? i % 2
+                  ? 'hand-box-alt'
+                  : 'hand-box'
+                : 'rounded-xl border border-[var(--color-line)]'
+            }`}
+          >
+            <div className={`truncate text-[var(--color-ink-500)] ${drawn ? 'hand text-[13px]' : 'text-[11px]'}`}>
+              {b.label}
+            </div>
+            <div
+              className={`mt-1 truncate font-semibold text-[var(--color-ink-900)] ${
+                drawn ? 'hand text-[20px]' : 'tnum text-[17px]'
+              }`}
+            >
+              {b.value}
+            </div>
           </div>
         ))}
       </div>
@@ -189,12 +267,30 @@ export function RevenueCard({ el }: { el: RevenueElement }) {
 
 export function ChartBlock({ el }: { el: ChartElement }) {
   const headerH = el.subtitle ? 46 : 30
+  // An export catches one instant, so the ink has to already be down.
+  const still = useStaticRender()
+  // Undefined reads as drawn: boards made before the drawn hand existed pick
+  // it up, and only an explicit `false` puts the ruler back.
+  const drawn = el.sketch !== false
+  const seed = hashSeed(el.id)
   return (
-    <div className="block-card flex h-full w-full flex-col p-4">
+    <div className={`block-card relative flex h-full w-full flex-col p-4 ${drawn ? 'block-card-drawn' : ''}`}>
+      {drawn && (
+        <HandFrame w={el.w} h={el.h} seed={seed} roughness={el.roughness ?? 1} color="var(--color-line-strong)" />
+      )}
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <span className="truncate text-[13px] font-semibold text-[var(--color-ink-900)]">{el.title}</span>
+        <span
+          className={`truncate font-semibold text-[var(--color-ink-900)] ${drawn ? 'hand text-[17px]' : 'text-[13px]'}`}
+        >
+          {el.title}
+        </span>
+        <LiveBadge source={el.source} />
         {el.subtitle && (
-          <span className="shrink-0 truncate text-[11px] text-[var(--color-ink-400)]">{el.subtitle}</span>
+          <span
+            className={`shrink-0 truncate text-[var(--color-ink-400)] ${drawn ? 'hand text-[13px]' : 'text-[11px]'}`}
+          >
+            {el.subtitle}
+          </span>
         )}
       </div>
       <div className="min-h-0 flex-1">
@@ -207,56 +303,13 @@ export function ChartBlock({ el }: { el: ChartElement }) {
           accent={el.accent}
           centerLabel={el.centerLabel}
           centerValue={el.centerValue}
+          xTitle={el.xTitle}
+          yTitle={el.yTitle}
+          sketchy={drawn}
+          seed={seed}
+          roughness={el.roughness ?? 1}
+          animate={!still}
         />
-      </div>
-    </div>
-  )
-}
-
-/* --------------------------------- table -------------------------------- */
-
-export function TableBlock({ el }: { el: TableElement }) {
-  return (
-    <div className="block-card flex h-full w-full flex-col overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[var(--color-line)] px-4 py-2.5">
-        <span className="truncate text-[13px] font-semibold text-[var(--color-ink-900)]">{el.title}</span>
-        <span className="tnum shrink-0 text-[11px] text-[var(--color-ink-400)]">{el.rows.length} rows</span>
-      </div>
-      <div className="thin-scroll min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse text-[12px]">
-          <thead className="sticky top-0 bg-[color-mix(in_srgb,var(--color-surface)_95%,transparent)] backdrop-blur">
-            <tr>
-              {el.columns.map((c, i) => (
-                <th
-                  key={c}
-                  className={`border-b border-[var(--color-line)] px-4 py-2 text-[10.5px] font-semibold tracking-wide text-[var(--color-ink-400)] uppercase ${
-                    el.numeric.includes(i) ? 'text-right' : 'text-left'
-                  }`}
-                >
-                  {c}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {el.rows.map((row, ri) => (
-              <tr key={ri} className="border-b border-[var(--color-line)] last:border-0">
-                {row.map((cell, ci) => (
-                  <td
-                    key={ci}
-                    className={`px-4 py-2 ${
-                      el.numeric.includes(ci)
-                        ? 'tnum text-right font-medium text-[var(--color-ink-900)]'
-                        : 'text-left text-[var(--color-ink-700)]'
-                    }`}
-                  >
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
     </div>
   )
@@ -323,6 +376,29 @@ export function ImageBlock({ el }: { el: ImageElement }) {
         </figcaption>
       )}
     </figure>
+  )
+}
+
+/* --------------------------------- emoji -------------------------------- */
+
+export function EmojiBlock({ el }: { el: EmojiElement }) {
+  return (
+    <div
+      className="grid h-full w-full place-items-center select-none"
+      role="img"
+      aria-label={describeEmoji(el.emoji)}
+      style={{
+        // Cap the glyph on the shorter side so a stretched box never clips it.
+        fontSize: Math.max(8, Math.min(el.w, el.h) * 0.86),
+        lineHeight: 1,
+        // Colour fonts ignore `color`, but the family choice matters: ask for
+        // the platform's emoji face so no text font gets to render a box.
+        fontFamily:
+          '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif',
+      }}
+    >
+      {el.emoji}
+    </div>
   )
 }
 

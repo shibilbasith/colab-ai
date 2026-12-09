@@ -15,18 +15,26 @@
 import { uid } from '../lib/id'
 import { api, ApiError } from '../lib/api'
 import { currentPath, navigate } from '../lib/router'
-import type { CanvasElement, Point } from '../types'
+import { merge3 } from '../lib/richtext'
+import type { CanvasElement, DocBlock, Peer, Point } from '../types'
 import {
   applyDelta,
   computeDelta,
   snapshotOf,
   SYNC_PATH,
   type ClientMessage,
+  type DocDelta,
+  type PresencePatch,
   type ServerMessage,
 } from './protocol'
+import { useDoc } from './doc'
 import { clearSnapshot } from './persist'
+import { setSessionSender, useSession } from './session'
+import { setSourceSender, useSources } from './sources'
 import { buildTemplate } from './templates'
+import { runArrival } from './arrival'
 import { useStore } from './store'
+import { useTransient } from './transient'
 
 const PRESENCE_HZ = 24
 const OPS_DEBOUNCE = 60
@@ -43,6 +51,97 @@ export const isApplyingRemote = () => applyingRemote
 let synced = new Map<string, CanvasElement>()
 let syncedComments: unknown = null
 let syncedName: string | null = null
+/**
+ * The document's equivalent of `synced`, kept per block rather than re-taken
+ * wholesale after every remote change: someone is usually mid-sentence when
+ * a peer's edit lands, and their unsent words must still go out.
+ */
+let syncedDoc = new Map<string, DocBlock>()
+let applyingRemoteDoc = false
+/** False until the first `init`; before that the local document is only the cache. */
+let docLoaded = false
+
+/**
+ * Take the server's document on (re)connect. Anything written while the link
+ * was down is replayed on top rather than thrown away, merged into any block
+ * that someone else changed in the meantime.
+ */
+function receiveDocument(server: DocBlock[]) {
+  const pending =
+    docLoaded && useStore.getState().canEdit()
+      ? computeDelta(syncedDoc, useDoc.getState().blocks)
+      : null
+  const base = syncedDoc
+  syncedDoc = snapshotOf(server)
+  docLoaded = true
+
+  let blocks = server
+  if (pending) {
+    const onServer = new Map(server.map((b) => [b.id, b]))
+    const upserts = pending.upserts.map((mine) => {
+      const theirs = onServer.get(mine.id)
+      const was = base.get(mine.id)
+      return theirs && was ? { ...mine, html: merge3(was.html, mine.html, theirs.html) } : mine
+    })
+    blocks = applyDelta(server, { upserts, removes: pending.removes, order: pending.order })
+  }
+
+  applyingRemoteDoc = blocks === server
+  try {
+    useDoc.setState({ blocks })
+  } finally {
+    applyingRemoteDoc = false
+  }
+}
+
+/**
+ * Fold a peer's document change into ours. A block I have unsent edits in is
+ * merged rather than overwritten, and stays marked as changed so the merged
+ * text goes back out on the next tick.
+ */
+function applyDocDelta(delta: DocDelta) {
+  const local = useDoc.getState().blocks
+  const localById = new Map(local.map((b) => [b.id, b]))
+  const upserts = delta.upserts.map((remote) => {
+    const mine = localById.get(remote.id)
+    const base = syncedDoc.get(remote.id)
+    syncedDoc.set(remote.id, remote)
+    if (!mine || !base || mine === base || mine.html === remote.html) return remote
+    // Unsent local edit: keep both sides' words where they do not collide.
+    return { ...remote, html: merge3(base.html, mine.html, remote.html), updatedAt: Date.now() }
+  })
+  for (const id of delta.removes) syncedDoc.delete(id)
+
+  const blocks = applyDelta(local, { ...delta, upserts })
+  // Re-key in the agreed order so the next diff only reports real moves.
+  const next = new Map<string, DocBlock>()
+  for (const id of delta.order) {
+    const agreed = syncedDoc.get(id)
+    if (agreed) next.set(id, agreed)
+  }
+  syncedDoc = next
+
+  applyingRemoteDoc = true
+  try {
+    useDoc.setState({ blocks })
+  } finally {
+    applyingRemoteDoc = false
+  }
+}
+
+const presenceOf = (me: Peer): PresencePatch => ({
+  cursor: me.cursor,
+  selection: me.selection,
+  tool: me.tool,
+  docBlock: me.docBlock ?? null,
+  docCaret: me.docCaret ?? null,
+  view: me.view ?? null,
+})
+
+/** Set while a socket is open. */
+let summon: (() => boolean) | null = null
+/** Ask everyone in the room to follow this view. False when offline. */
+export const summonEveryone = () => summon?.() ?? false
 
 /** Lets a rename re-handshake, since the peer name is stamped at upgrade. */
 let restart: (() => void) | null = null
@@ -54,6 +153,8 @@ export function startCollaboration(boardId: string): () => void {
   let retryDelay = RECONNECT_MIN
   let reconnectTimer: number | undefined
   let opsTimer: number | undefined
+  let docTimer: number | undefined
+  let presenceTrail: number | undefined
   let presenceTimer: number | undefined
   let lastPresence = 0
   /**
@@ -138,6 +239,8 @@ export function startCollaboration(boardId: string): () => void {
             boardId: msg.boardId,
             boardName: msg.boardName,
             peers: {},
+            // Peer ids are per connection, so whoever we followed is gone.
+            following: null,
           })
           syncedName = msg.boardName
           for (const peer of msg.peers) store.upsertPeer(peer)
@@ -159,9 +262,15 @@ export function startCollaboration(boardId: string): () => void {
               send({ t: 'full', elements: seed.elements, comments: seed.comments })
             }
           }
+          receiveDocument(msg.docBlocks ?? [])
+          if (msg.facil) useSession.getState().receive(msg.facil)
+
           if (!framed) {
             framed = true
-            requestAnimationFrame(() => useStore.getState().zoomToFit(undefined, 180))
+            // Opened from a search result: go to what was found instead.
+            requestAnimationFrame(() => {
+              if (!runArrival()) useStore.getState().zoomToFit(undefined, 180)
+            })
           }
           break
         }
@@ -177,6 +286,10 @@ export function startCollaboration(boardId: string): () => void {
           applyRemote(() =>
             useStore.setState((s) => ({ elements: applyDelta(s.elements, msg.delta) })),
           )
+          break
+
+        case 'docOps':
+          applyDocDelta(msg.delta)
           break
 
         case 'comments':
@@ -196,6 +309,25 @@ export function startCollaboration(boardId: string): () => void {
 
         case 'left':
           store.removePeer(msg.id)
+          break
+
+        case 'facil':
+          useSession.getState().receive(msg.view)
+          break
+
+        case 'sourceRefreshed':
+          useSources.getState().settle(msg.id)
+          break
+
+        case 'summon':
+          if (msg.peerId !== useStore.getState().me.id) {
+            store.setFollowing(msg.peerId)
+            useTransient.getState().setNotice(`${msg.name} asked everyone to follow them — move the canvas to stop.`)
+          }
+          break
+
+        case 'role':
+          store.setRole(msg.role)
           break
 
         case 'denied':
@@ -248,20 +380,78 @@ export function startCollaboration(boardId: string): () => void {
 
   connect()
 
+  // Intents go straight out: they are few, and each one is a person's click.
+  setSessionSender((action) => {
+    if (socket?.readyState !== WebSocket.OPEN) return false
+    send({ t: 'facil', action })
+    return true
+  })
+
+  setSourceSender((id) => {
+    if (socket?.readyState !== WebSocket.OPEN) return false
+    send({ t: 'refreshSource', id })
+    return true
+  })
+
+  summon = () => {
+    if (socket?.readyState !== WebSocket.OPEN) return false
+    send({ t: 'summon' })
+    return true
+  }
+
   /** A deliberate re-handshake. The close handler reconnects as usual. */
   restart = () => socket?.close()
 
   /* ----------------------------- outbound ----------------------------- */
 
+  const sendPresence = () => {
+    lastPresence = Date.now()
+    send({ t: 'presence', presence: presenceOf(useStore.getState().me) })
+  }
+
+  // What this canvas shows is presence too: it is what following us frames.
+  // Rounded, so a sub-pixel settle does not spend a message.
+  const publishView = () => {
+    const { camera, viewport, me, setMe } = useStore.getState()
+    const view = {
+      x: Math.round(camera.x),
+      y: Math.round(camera.y),
+      w: Math.round(viewport.w / camera.zoom),
+      h: Math.round(viewport.h / camera.zoom),
+    }
+    const was = me.view
+    if (was && was.x === view.x && was.y === view.y && was.w === view.w && was.h === view.h) return
+    setMe({ view })
+  }
+  publishView()
+  const unsubView = useStore.subscribe((state, prev) => {
+    if (state.camera !== prev.camera || state.viewport !== prev.viewport) publishView()
+  })
+
   const unsubPresence = useStore.subscribe((state, prev) => {
     if (state.me === prev.me) return
-    const now = Date.now()
-    if (now - lastPresence < 1000 / PRESENCE_HZ) return
-    lastPresence = now
-    send({
-      t: 'presence',
-      presence: { cursor: state.me.cursor, selection: state.me.selection, tool: state.me.tool },
-    })
+    window.clearTimeout(presenceTrail)
+    const wait = 1000 / PRESENCE_HZ - (Date.now() - lastPresence)
+    // Throttled, with a trailing send: the last move — where a caret came to
+    // rest — is the one that matters most.
+    if (wait <= 0) sendPresence()
+    else presenceTrail = window.setTimeout(sendPresence, wait)
+  })
+
+  const flushDoc = () => {
+    const blocks = useDoc.getState().blocks
+    const delta = computeDelta(syncedDoc, blocks)
+    if (!delta) return
+    send({ t: 'docOps', delta })
+    // Only claim it synced if it actually left; otherwise the reconnect's
+    // init replaces the document and the words are lost either way.
+    if (socket?.readyState === WebSocket.OPEN) syncedDoc = snapshotOf(blocks)
+  }
+
+  const unsubDocBlocks = useDoc.subscribe((state, prev) => {
+    if (applyingRemoteDoc || state.blocks === prev.blocks) return
+    window.clearTimeout(docTimer)
+    docTimer = window.setTimeout(flushDoc, OPS_DEBOUNCE)
   })
 
   const unsubDoc = useStore.subscribe((state, prev) => {
@@ -289,8 +479,7 @@ export function startCollaboration(boardId: string): () => void {
 
   // Keep-alive: a heartbeat also tells peers we are still here after an idle spell.
   presenceTimer = window.setInterval(() => {
-    const me = useStore.getState().me
-    send({ t: 'presence', presence: { cursor: me.cursor, selection: me.selection, tool: me.tool } })
+    send({ t: 'presence', presence: presenceOf(useStore.getState().me) })
     // Safety net for a peer whose socket died without a clean close.
     useStore.getState().prunePeers()
   }, 5000)
@@ -298,8 +487,16 @@ export function startCollaboration(boardId: string): () => void {
   return () => {
     closed = true
     restart = null
+    summon = null
+    unsubView()
+    setSessionSender(null)
+    setSourceSender(null)
+    useSession.getState().reset()
     unsubPresence()
     unsubDoc()
+    unsubDocBlocks()
+    window.clearTimeout(docTimer)
+    window.clearTimeout(presenceTrail)
     window.clearTimeout(reconnectTimer)
     window.clearTimeout(opsTimer)
     window.clearInterval(presenceTimer)
@@ -308,6 +505,8 @@ export function startCollaboration(boardId: string): () => void {
     synced = new Map()
     syncedComments = null
     syncedName = null
+    syncedDoc = new Map()
+    docLoaded = false
   }
 }
 

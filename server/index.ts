@@ -14,6 +14,11 @@ import helmet from '@fastify/helmet'
 import jwt from '@fastify/jwt'
 import rateLimit from '@fastify/rate-limit'
 import { aiRoutes } from './ai/routes'
+import { sourceRoutes } from './sources/routes'
+import { teamJoinRoute, teamRoutes } from './teams/routes'
+import { publicBoardRoutes } from './boards/public'
+import { searchRoutes } from './boards/search'
+import { notificationRoutes } from './notifications/routes'
 import { googleRoutes } from './auth/google'
 import { authRoutes } from './auth/routes'
 import { billingRoutes, billingWebhook } from './billing/routes'
@@ -87,6 +92,19 @@ async function main() {
       },
       crossOriginEmbedderPolicy: false,
     })
+
+    // The one page that may be framed: the public viewer, so a board can be
+    // embedded anywhere. Everything else keeps frame-ancestors 'none' — a
+    // signed-in screen inside someone else's page is a clickjacking target.
+    app.addHook('onSend', async (req, reply, payload) => {
+      if (!req.url.startsWith('/p/')) return payload
+      const csp = reply.getHeader('content-security-policy')
+      if (typeof csp === 'string') {
+        reply.header('content-security-policy', csp.replace("frame-ancestors 'none'", 'frame-ancestors *'))
+      }
+      reply.removeHeader('x-frame-options')
+      return payload
+    })
   }
 
   /* --------------------------- CSRF, the cheap way --------------------------
@@ -127,6 +145,13 @@ async function main() {
   await app.register(boardRoutes)
   await app.register(joinRoute)
   await app.register(aiRoutes)
+  await app.register(sourceRoutes)
+  await app.register(teamRoutes)
+  await app.register(teamJoinRoute)
+  // No session on this one: it is the public view.
+  await app.register(publicBoardRoutes)
+  await app.register(searchRoutes)
+  await app.register(notificationRoutes)
   await app.register(billingRoutes)
   // Registered apart from the rest: Stripe has no session cookie, and its
   // signature is what stands in for one.
@@ -151,6 +176,9 @@ async function main() {
       ? `billing enabled${env.stripe.webhookSecret ? '' : ' — STRIPE_WEBHOOK_SECRET unset, subscriptions will not activate'}`
       : 'billing not configured — everyone is on the Free plan',
   )
+  if (env.devPremium) {
+    app.log.warn('DEV_PREMIUM=true — every account is entitled to Premium. Local use only.')
+  }
 
   const stop = async (signal: string) => {
     app.log.info(`${signal} — flushing boards`)

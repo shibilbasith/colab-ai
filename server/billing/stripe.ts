@@ -39,6 +39,13 @@ export const billingConfigured = () => Boolean(env.stripe)
 export const priceIdFor = (interval: Interval): string | null =>
   env.stripe?.prices[interval] ?? null
 
+/** The per-seat Team price for an interval, or null if the Team plan is not sold. */
+export const teamPriceIdFor = (interval: Interval): string | null =>
+  env.stripe?.teamPrices[interval] ?? null
+
+export const teamIntervals = (): Interval[] =>
+  (['month', 'year'] as const).filter((interval) => teamPriceIdFor(interval) !== null)
+
 /** Which of the two intervals this deployment actually offers. */
 export const soldIntervals = (): Interval[] =>
   (['month', 'year'] as const).filter((interval) => priceIdFor(interval) !== null)

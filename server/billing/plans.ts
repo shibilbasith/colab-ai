@@ -37,9 +37,10 @@ export const FREE: PlanDefinition = {
   id: Plan.free,
   name: 'Free',
   tagline: 'Enough to run a real project with your team.',
-  limits: { boards: 5, ai: false, aiPerMonth: 0 },
+  limits: { boards: 5, ai: true, aiPerMonth: 10 },
   features: [
     'Up to 5 boards',
+    '10 AI commands a month, to try it',
     'Unlimited collaborators on every board',
     'Real-time cursors, comments and presence',
     'All eight starter templates',
@@ -65,7 +66,39 @@ export const PRO: PlanDefinition = {
   currency: 'usd',
 }
 
-export const PLANS: Record<Plan, PlanDefinition> = { [Plan.free]: FREE, [Plan.pro]: PRO }
+/**
+ * The Team plan is bought for a team, not a person, and billed per seat:
+ * the price below is one member for one interval. Every member of a paid
+ * team gets the AI command bar, whatever their own plan.
+ */
+export const TEAM: PlanDefinition = {
+  id: Plan.team,
+  name: 'Team',
+  tagline: 'One place for a team’s boards, paid per person.',
+  limits: { boards: null, ai: true, aiPerMonth: 1000 },
+  features: [
+    'Every board in the team open to every member',
+    'Folders to keep the team’s boards in order',
+    'Unlimited team boards and members',
+    'Claude-powered AI for everyone on the team',
+    'One invoice, one seat per member, adjusted as people join and leave',
+  ],
+  price: { month: 1000, year: 9600 },
+  currency: 'usd',
+}
+
+export const PLANS: Record<Plan, PlanDefinition> = { [Plan.free]: FREE, [Plan.pro]: PRO, [Plan.team]: TEAM }
+
+/** What a team may hold. A free team is for trying it with a couple of colleagues. */
+export interface TeamLimits {
+  members: number | null
+  boards: number | null
+}
+
+export const TEAM_LIMITS: Record<'free' | 'team', TeamLimits> = {
+  free: { members: 3, boards: 5 },
+  team: { members: null, boards: null },
+}
 
 /** Twelve months at the monthly rate, against the yearly rate. */
 export const yearlySavingPercent = (price: Record<Interval, number>): number => {

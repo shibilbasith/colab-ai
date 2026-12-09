@@ -29,6 +29,7 @@ export function useWheel(ref: React.RefObject<HTMLElement | null>) {
       const dy = (e.shiftKey ? 0 : e.deltaY) * factor
       useStore.setState({
         camera: { ...s.camera, x: s.camera.x + dx / s.camera.zoom, y: s.camera.y + dy / s.camera.zoom },
+        following: null,
       })
     }
 

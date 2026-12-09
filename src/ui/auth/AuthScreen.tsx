@@ -149,7 +149,7 @@ export function AuthScreen({ mode, next }: { mode: Mode; next: string }) {
           <button
             type="submit"
             disabled={busy}
-            className="mt-5 w-full rounded-xl bg-[var(--color-brand-500)] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:bg-[var(--color-brand-600)] disabled:opacity-60"
+            className="mt-5 w-full rounded-xl bg-[var(--color-brand-500)] px-4 py-2.5 text-[14px] font-semibold text-[var(--color-on-brand)] transition hover:bg-[var(--color-brand-600)] disabled:opacity-60"
           >
             {busy ? 'One moment…' : isSignup ? 'Create account' : 'Sign in'}
           </button>
@@ -158,7 +158,7 @@ export function AuthScreen({ mode, next }: { mode: Mode; next: string }) {
         <button
           type="button"
           onClick={swap}
-          className="mt-5 w-full text-center text-[13px] text-[var(--color-brand-500)] hover:underline"
+          className="mt-5 w-full text-center text-[13px] text-[var(--color-brand-text)] hover:underline"
         >
           {isSignup ? 'Already have an account?' : 'Need an account? Sign up'}
         </button>

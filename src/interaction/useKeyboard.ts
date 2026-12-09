@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
+import { commentOnSelection, copyAsPng, copySelection, cutSelection, frameSelection } from '../state/commands'
+import { useDoc } from '../state/doc'
 import { useStore } from '../state/store'
 import { useTransient } from '../state/transient'
-import type { CanvasElement, Tool } from '../types'
-import { uid } from '../lib/id'
+import { cleanUpSelection } from '../state/tidy'
+import type { Tool } from '../types'
 
 /** Letters are what the toolbar advertises; the old number row still works. */
 const TOOL_KEYS: Record<string, Tool> = {
@@ -31,14 +33,18 @@ const TOOL_KEYS: Record<string, Tool> = {
   f: 'frame',
   c: 'comment',
   i: 'image',
+  m: 'emoji',
 }
 
 const NUDGE = 1
 const NUDGE_BIG = 10
 
-function isTypingTarget(target: EventTarget | null): boolean {
+/** Shared with the paste listener: is the caret somewhere that owns the keys? */
+export function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
-  if (!el) return false
+  // A paste with nothing focused is aimed at the window, which is not an
+  // element and has no ancestors to ask about.
+  if (!el || typeof el.closest !== 'function') return false
   return (
     el.tagName === 'INPUT' ||
     el.tagName === 'TEXTAREA' ||
@@ -49,12 +55,20 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function useKeyboard() {
   useEffect(() => {
-    const clipboard: { items: CanvasElement[] } = { items: [] }
-
     const onKeyDown = (e: KeyboardEvent) => {
       const s = useStore.getState()
       const t = useTransient.getState()
       const mod = e.metaKey || e.ctrlKey
+
+      // Keys pressed in the document, or with the canvas out of view, are not
+      // the canvas's — a stray Delete must not remove something nobody can see.
+      const inDoc = e.target instanceof Element && !!e.target.closest('[data-doc-pane]')
+      if (inDoc || useDoc.getState().view === 'doc') {
+        if (isTypingTarget(e.target) && e.key === 'Escape' && !e.defaultPrevented) {
+          ;(e.target as HTMLElement).blur()
+        }
+        return
+      }
 
       if (e.key === ' ' && !isTypingTarget(e.target) && !t.spacePan) {
         t.setSpacePan(true)
@@ -110,6 +124,11 @@ export function useKeyboard() {
         s.zoomToFit(s.selection)
         return
       }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault()
+        window.dispatchEvent(new CustomEvent('colab:export'))
+        return
+      }
       if (mod && e.key === '/') {
         e.preventDefault()
         window.dispatchEvent(new CustomEvent('colab:focus-ai'))
@@ -122,7 +141,25 @@ export function useKeyboard() {
         return
       }
 
+      if (e.altKey && e.shiftKey && !mod && e.code === 'KeyC') {
+        e.preventDefault()
+        void copyAsPng()
+        return
+      }
+      if (mod && e.shiftKey && e.code === 'KeyM') {
+        if (s.selection.length) {
+          e.preventDefault()
+          commentOnSelection()
+        }
+        return
+      }
+      if (mod && e.key.toLowerCase() === 'c' && !e.shiftKey && !e.altKey) {
+        copySelection()
+        return
+      }
+
       if (e.key === 'Escape') {
+        t.setContextMenu(null)
         t.setAiOpen(false)
         s.setEditing(null)
         s.clearSelection()
@@ -154,33 +191,18 @@ export function useKeyboard() {
         else s.groupSelection()
         return
       }
-      if (mod && e.key.toLowerCase() === 'c') {
-        clipboard.items = s.selectedElements()
-        return
-      }
       if (mod && e.key.toLowerCase() === 'x') {
-        clipboard.items = s.selectedElements()
-        s.deleteElements(s.selection)
+        cutSelection()
         return
       }
-      if (mod && e.key.toLowerCase() === 'v') {
-        if (!clipboard.items.length) return
+      if (e.shiftKey && !mod && !e.altKey && e.code === 'KeyX' && s.selection.length) {
         e.preventDefault()
-        const pointer = t.pointer
-        const originX = Math.min(...clipboard.items.map((i) => i.x))
-        const originY = Math.min(...clipboard.items.map((i) => i.y))
-        const dx = pointer ? pointer.x - originX : 28
-        const dy = pointer ? pointer.y - originY : 28
-        const groupRemap = new Map<string, string>()
-        const clones = clipboard.items.map((item) => {
-          let groupId = item.groupId
-          if (groupId) {
-            if (!groupRemap.has(groupId)) groupRemap.set(groupId, uid('group'))
-            groupId = groupRemap.get(groupId)!
-          }
-          return { ...item, id: uid(item.kind), x: item.x + dx, y: item.y + dy, groupId } as CanvasElement
-        })
-        s.addElements(clones, { label: 'Paste' })
+        cleanUpSelection()
+        return
+      }
+      if (e.shiftKey && !mod && !e.altKey && e.code === 'KeyF' && s.selection.length) {
+        e.preventDefault()
+        frameSelection()
         return
       }
 
@@ -221,6 +243,7 @@ export function useKeyboard() {
         e.preventDefault()
         s.setTool(tool)
         if (tool === 'analytics') window.dispatchEvent(new CustomEvent('colab:open-analytics'))
+        if (tool === 'emoji') window.dispatchEvent(new CustomEvent('colab:open-emoji'))
         return
       }
 

@@ -4,15 +4,16 @@ import { useTransient } from '../state/transient'
 import type { BlockElement, CanvasElement, Peer, ShapeElement } from '../types'
 import {
   ChartBlock,
+  EmojiBlock,
   FrameBlock,
   ImageBlock,
   InsightBlock,
   KpiCard,
   RevenueCard,
   StickyNote,
-  TableBlock,
   TextBlock,
 } from './blocks'
+import { TableBlock } from './TableBlock'
 import { BlockEditor } from './BlockEditor'
 
 /**
@@ -125,7 +126,8 @@ const BlockFrame = memo(function BlockFrame({
   )
 })
 
-function BlockBody({ el, editing }: { el: BlockElement; editing: boolean }) {
+/** Exported so the image export can render the same blocks off-screen. */
+export function BlockBody({ el, editing }: { el: BlockElement; editing: boolean }) {
   switch (el.kind) {
     case 'sticky':
       return <StickyNote el={el} editing={editing} />
@@ -138,11 +140,13 @@ function BlockBody({ el, editing }: { el: BlockElement; editing: boolean }) {
     case 'chart':
       return <ChartBlock el={el} />
     case 'table':
-      return <TableBlock el={el} />
+      return <TableBlock el={el} editing={editing} />
     case 'insight':
       return <InsightBlock el={el} />
     case 'image':
       return <ImageBlock el={el} />
+    case 'emoji':
+      return <EmojiBlock el={el} />
     case 'frame':
       return <FrameBlock el={el} editing={editing} />
   }

@@ -36,6 +36,10 @@ export function PlanMeter() {
   const used = summary.usage.boards
   const left = boardsLeft(summary)
   const full = left === 0
+  const aiLimit = summary.limits.ai ? summary.limits.aiPerMonth : 0
+  const aiLeft = aiLimit === null ? null : Math.max(0, (aiLimit ?? 0) - summary.usage.ai)
+  const aiLine =
+    aiLeft === null ? 'AI included' : aiLimit ? `${aiLeft} AI command${aiLeft === 1 ? '' : 's'} left` : 'AI is locked'
 
   return (
     <div className="mx-3 mb-4 rounded-xl border border-[var(--color-line)] p-3">
@@ -57,7 +61,7 @@ export function PlanMeter() {
       <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-ink-400)]">
         {full
           ? 'You have used every board on the Free plan.'
-          : `${left} board${left === 1 ? '' : 's'} left · AI is locked`}
+          : `${left} board${left === 1 ? '' : 's'} left · ${aiLine}`}
       </p>
 
       <button

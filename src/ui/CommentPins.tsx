@@ -3,6 +3,7 @@ import { relativeTime } from '../lib/format'
 import { useAutoFocus } from '../lib/useAutoFocus'
 import { worldToScreen } from '../lib/math'
 import { useStore } from '../state/store'
+import { MentionInput, MentionText } from './Mentions'
 import type { CommentThread } from '../types'
 
 /**
@@ -36,7 +37,7 @@ export function CommentPins() {
             <button
               data-interactive
               className={`pointer-events-auto grid h-7 w-7 place-items-center rounded-full rounded-bl-[3px] border border-[var(--color-surface)] bg-amber-400 text-[11px] font-bold text-amber-950 shadow-md transition-transform hover:scale-110 ${
-                open ? 'ring-2 ring-[var(--color-brand-500)] ring-offset-1' : ''
+                open ? 'ring-2 ring-[var(--color-brand-600)] ring-offset-1' : ''
               }`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => setActiveThread(open ? null : thread.id)}
@@ -65,10 +66,8 @@ function ThreadPopover({ thread }: { thread: CommentThread }) {
   const colorOf = (authorId: string) =>
     authorId === me.id ? me.color : (peers[authorId]?.color ?? '#9aa1ab')
 
-  const submit = () => {
-    const body = draft.trim()
-    if (!body) return
-    addReply(thread.id, body)
+  const submit = (body: string, mentions: string[]) => {
+    addReply(thread.id, body, mentions)
     setDraft('')
   }
 
@@ -122,7 +121,9 @@ function ThreadPopover({ thread }: { thread: CommentThread }) {
                 </span>
                 <span className="shrink-0 text-[10px] text-[var(--color-ink-400)]">{relativeTime(reply.at)}</span>
               </div>
-              <p className="text-[12.5px] leading-snug text-[var(--color-ink-700)]">{reply.body}</p>
+              <p className="text-[12.5px] leading-snug text-[var(--color-ink-700)]">
+                <MentionText body={reply.body} />
+              </p>
             </div>
           </div>
         ))}
@@ -130,25 +131,24 @@ function ThreadPopover({ thread }: { thread: CommentThread }) {
 
       {canComment && (
         <div className="mt-2.5 flex gap-1.5">
-          <input
+          <MentionInput
             ref={inputRef}
-            data-typing
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              e.stopPropagation()
-              if (e.key === 'Enter') submit()
-            }}
-            placeholder="Reply…"
-            className="min-w-0 flex-1 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-2.5 py-1.5 text-[12.5px] outline-none focus:border-[var(--color-brand-400)]"
+            onChange={setDraft}
+            onSubmit={submit}
+            placeholder="Reply… type @ to mention"
+            renderSend={(send, empty) => (
+              <button
+                onClick={send}
+                className="rounded-lg bg-[var(--color-ink-900)] px-2.5 text-[12px] font-semibold text-[var(--color-on-ink)] transition hover:opacity-90 disabled:opacity-40"
+                disabled={empty}
+              >
+                Send
+              </button>
+            )}
+            className="w-full min-w-0 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-2.5 py-1.5 text-[12.5px] outline-none focus:border-[var(--color-brand-400)]"
           />
-          <button
-            onClick={submit}
-            className="rounded-lg bg-[var(--color-ink-900)] px-2.5 text-[12px] font-semibold text-[var(--color-on-ink)] transition hover:opacity-90 disabled:opacity-40"
-            disabled={!draft.trim()}
-          >
-            Send
-          </button>
+
         </div>
       )}
     </div>

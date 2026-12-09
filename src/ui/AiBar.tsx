@@ -1,12 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
-import { runCommand } from '../ai/client'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { runAiCommand, selectionActions } from '../ai/actions'
+import type { Engine } from '../ai/client'
 import { revealAi } from '../ai/gate'
-import { applyOps } from '../ai/ops'
-import { uid } from '../lib/id'
 import { useBilling } from '../state/billing'
-import { useStore } from '../state/store'
+import { useStore, type AiLock } from '../state/store'
 import { useTransient } from '../state/transient'
+import { discardAiChange } from './AiReview'
 import { IconChart, IconChevronDown, IconCrown, IconLock, IconSend, IconSparkle } from './Icons'
+
+/** The badge on a reply. Naming the actual provider matters — a board built
+ *  by the local interpreter must never wear a model's name. */
+const ENGINE_LABELS: Record<Engine, string> = {
+  local: 'Built-in',
+  claude: 'Claude',
+  openai: 'OpenAI',
+}
 
 const SUGGESTIONS = [
   'Show a report of our monthly recurring revenue',
@@ -37,8 +45,15 @@ export function AiBar() {
   const aiAvailable = useStore((s) => s.aiAvailable)
   const aiLock = useStore((s) => s.aiLock)
   const canEdit = useStore((s) => s.canEdit())
+  const selection = useStore((s) => s.selection)
+  const elements = useStore((s) => s.elements)
+  const forSelection = useMemo(
+    () => selectionActions(elements.filter((el) => selection.includes(el.id))),
+    [elements, selection],
+  )
 
   const lastReply = [...messages].reverse().find((m) => m.role === 'assistant')
+  const review = useTransient((s) => s.aiReview)
 
   // ⌘/ opens the panel as well as focusing it — or, on a plan without AI,
   // opens the pricing card instead. Same door as the toolbar button.
@@ -55,35 +70,9 @@ export function AiBar() {
   const submit = async (raw?: string) => {
     const prompt = (raw ?? value).trim()
     if (!prompt || busy) return
-    const s = useStore.getState()
-
     setValue('')
     setShowSuggestions(false)
-    s.pushAiMessage({ id: uid('m'), role: 'user', text: prompt, at: Date.now() })
-    s.setAiBusy(true)
-
-    try {
-      const result = await runCommand(prompt)
-      const applied = applyOps(result.ops, `AI · ${prompt.slice(0, 40)}`)
-      useStore.getState().pushAiMessage({
-        id: uid('m'),
-        role: 'assistant',
-        text: result.reply,
-        at: Date.now(),
-        engine: result.engine,
-        elementIds: applied.createdIds,
-      })
-    } catch (error) {
-      useStore.getState().pushAiMessage({
-        id: uid('m'),
-        role: 'assistant',
-        text: `That did not go through: ${(error as Error).message}`,
-        at: Date.now(),
-        engine: 'local',
-      })
-    } finally {
-      useStore.getState().setAiBusy(false)
-    }
+    await runAiCommand(prompt)
   }
 
   if (!canEdit || !open) return null
@@ -94,12 +83,12 @@ export function AiBar() {
   if (aiLock) return <LockedBar lock={aiLock} onClose={() => setOpen(false)} />
 
   return (
-    <div className="pointer-events-none absolute bottom-[96px] left-1/2 z-30 w-[min(660px,calc(100vw-320px))] -translate-x-1/2">
+    <div className="pointer-events-none absolute bottom-[96px] left-1/2 z-30 w-[min(660px,max(calc(100vw-320px),calc(100%-24px)))] -translate-x-1/2">
       {/* Last reply floats above the bar, then gets out of the way. */}
       {lastReply && !showSuggestions && (
         <div className="island rise pointer-events-auto mb-2 flex items-start gap-2.5 px-3 py-2.5" data-interactive>
           <span
-            className={`mt-[1px] grid h-5 w-5 shrink-0 place-items-center rounded-md text-white ${
+            className={`mt-[1px] grid h-5 w-5 shrink-0 place-items-center rounded-md text-[var(--color-on-brand)] ${
               busy ? 'ai-thinking' : ''
             }`}
             style={busy ? undefined : { background: 'var(--color-brand-500)' }}
@@ -109,29 +98,66 @@ export function AiBar() {
           <p data-ai-reply className="min-w-0 flex-1 text-[12.5px] leading-snug text-[var(--color-ink-700)]">
             {lastReply.text}
           </p>
+          {review && (
+            <>
+              <button
+                className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink-900)] hover:bg-[var(--color-brand-50)]"
+                onClick={() => useTransient.getState().setAiReview(null)}
+              >
+                Keep
+              </button>
+              <button
+                className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink-500)] hover:bg-[var(--color-shell)] hover:text-[var(--color-ink-900)]"
+                onClick={discardAiChange}
+              >
+                Discard
+              </button>
+            </>
+          )}
           {lastReply.elementIds && lastReply.elementIds.length > 0 && (
             <button
-              className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-brand-600)] hover:bg-[var(--color-brand-50)]"
+              className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-brand-text)] hover:bg-[var(--color-brand-50)]"
               onClick={() => useStore.getState().zoomToFit(lastReply.elementIds, 160)}
             >
               Show me
             </button>
           )}
           <span className="shrink-0 rounded-full bg-[var(--color-shell)] px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wide text-[var(--color-ink-400)] uppercase">
-            {lastReply.engine === 'claude' ? 'Claude' : 'Built-in'}
+            {ENGINE_LABELS[lastReply.engine ?? 'local']}
           </span>
         </div>
       )}
 
       {showSuggestions && (
         <div className="island rise pointer-events-auto mb-2 p-1.5" data-interactive>
+          {forSelection.length > 0 && (
+            <>
+              <div className="px-2 pt-1 pb-1.5 text-[10.5px] font-semibold tracking-wide text-[var(--color-ink-400)] uppercase">
+                With the selection
+              </div>
+              {forSelection.map((action) => (
+                <button
+                  key={action.id}
+                  className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-[12.5px] font-medium text-[var(--color-ink-900)] transition hover:bg-[var(--color-brand-50)] hover:text-[var(--color-brand-text)]"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setShowSuggestions(false)
+                    action.run()
+                  }}
+                >
+                  {action.label}
+                </button>
+              ))}
+              <div className="ctx-divider" role="separator" />
+            </>
+          )}
           <div className="px-2 pt-1 pb-1.5 text-[10.5px] font-semibold tracking-wide text-[var(--color-ink-400)] uppercase">
             Try one of these
           </div>
           {SUGGESTIONS.map((s) => (
             <button
               key={s}
-              className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-[12.5px] text-[var(--color-ink-700)] transition hover:bg-[var(--color-brand-50)] hover:text-[var(--color-brand-600)]"
+              className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-[12.5px] text-[var(--color-ink-700)] transition hover:bg-[var(--color-brand-50)] hover:text-[var(--color-brand-text)]"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => submit(s)}
             >
@@ -147,7 +173,7 @@ export function AiBar() {
             className="flex items-center gap-1.5 rounded-[9px] bg-[var(--color-shell)] px-2.5 py-2 text-[12px] font-semibold text-[var(--color-ink-700)] transition hover:bg-[var(--color-brand-50)]"
             onClick={() => setSourceOpen((v) => !v)}
           >
-            <IconChart size={14} className="text-[var(--color-brand-500)]" />
+            <IconChart size={14} className="text-[var(--color-brand-text)]" />
             {source.label}
             <IconChevronDown size={13} className="text-[var(--color-ink-400)]" />
           </button>
@@ -202,7 +228,7 @@ export function AiBar() {
         <button
           onClick={() => submit()}
           disabled={busy || !value.trim()}
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-white transition disabled:opacity-35 ${
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-[var(--color-on-brand)] transition disabled:opacity-35 ${
             busy ? 'ai-thinking' : 'bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)]'
           }`}
           title="Send — ⌘/ focuses this box"
@@ -226,20 +252,22 @@ function LockedBar({
   lock,
   onClose,
 }: {
-  lock: { reason: 'plan' | 'quota'; message: string }
+  lock: AiLock
   onClose: () => void
 }) {
   const openUpgrade = useBilling((s) => s.openUpgrade)
   const loadBilling = useBilling((s) => s.load)
   const plan = lock.reason === 'plan'
+  // Free's taster ran out: the allowance is spent, and Premium is the way on.
+  const sells = lock.upgrade ?? plan
 
   return (
-    <div className="pointer-events-none absolute bottom-[96px] left-1/2 z-30 w-[min(660px,calc(100vw-320px))] -translate-x-1/2">
+    <div className="pointer-events-none absolute bottom-[96px] left-1/2 z-30 w-[min(660px,max(calc(100vw-320px),calc(100%-24px)))] -translate-x-1/2">
       <div className="island rise pointer-events-auto overflow-hidden" data-interactive>
         <div className="premium-wash flex items-center gap-2 px-3.5 py-2">
           {plan ? <IconCrown size={13} /> : <IconSparkle size={13} />}
           <span className="text-[11.5px] font-semibold tracking-wide uppercase">
-            {plan ? 'Premium feature' : 'Monthly allowance used'}
+            {plan ? 'Premium feature' : sells ? 'Free AI commands used' : 'Monthly allowance used'}
           </span>
         </div>
 
@@ -247,7 +275,7 @@ function LockedBar({
           <span
             className={`mt-[1px] grid h-8 w-8 shrink-0 place-items-center rounded-[9px] ${
               plan
-                ? 'bg-[var(--color-brand-50)] text-[var(--color-brand-500)]'
+                ? 'bg-[var(--color-brand-50)] text-[var(--color-brand-text)]'
                 : 'bg-[var(--color-shell)] text-[var(--color-ink-400)]'
             }`}
           >
@@ -256,14 +284,18 @@ function LockedBar({
 
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold text-[var(--color-ink-900)]">
-              {plan ? 'Ask Claude to build your board' : 'You have used this month’s AI commands'}
+              {plan
+                ? 'Ask Claude to build your board'
+                : sells
+                  ? 'You have used this month’s free AI commands'
+                  : 'You have used this month’s AI commands'}
             </p>
             <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-ink-500)]">
               {lock.message}
             </p>
 
             <div className="mt-3 flex items-center gap-2">
-              {plan ? (
+              {sells ? (
                 <button
                   onClick={() => {
                     void loadBilling(true)

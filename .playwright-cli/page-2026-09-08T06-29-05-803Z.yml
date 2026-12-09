@@ -1,0 +1,464 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation [ref=e5]:
+      - link "colab.ai" [ref=e6] [cursor=pointer]:
+        - /url: "#top"
+        - generic [ref=e7]: colab.ai
+      - list [ref=e8]:
+        - listitem [ref=e9]:
+          - link "Canvas" [ref=e10] [cursor=pointer]:
+            - /url: "#surface"
+            - text: Canvas
+            - generic:
+              - img
+        - listitem [ref=e11]:
+          - link "Toolkit" [ref=e12] [cursor=pointer]:
+            - /url: "#canvas"
+            - text: Toolkit
+            - generic:
+              - img
+        - listitem [ref=e13]:
+          - link "AI" [ref=e14] [cursor=pointer]:
+            - /url: "#ask"
+            - text: AI
+            - generic:
+              - img
+        - listitem [ref=e15]:
+          - link "Together" [ref=e16] [cursor=pointer]:
+            - /url: "#together"
+            - text: Together
+            - generic:
+              - img
+        - listitem [ref=e17]:
+          - link "Pricing" [ref=e18] [cursor=pointer]:
+            - /url: "#pricing"
+            - text: Pricing
+            - generic:
+              - img
+      - generic [ref=e19]:
+        - 'button "Appearance: system. Switch to light." [ref=e20]':
+          - img [ref=e21]
+        - button "Sign in" [ref=e24]
+        - button "Start a board" [ref=e25]
+  - main [ref=e26]:
+    - img
+    - generic [ref=e28]:
+      - generic [ref=e29]:
+        - paragraph [ref=e31]:
+          - generic:
+            - img
+          - text: for teams who think out loud
+        - heading "Think in ink . Decide on numbers ." [level=1] [ref=e33]:
+          - text: Think in
+          - generic [ref=e34]:
+            - text: ink
+            - generic:
+              - img
+          - text: .
+          - text: Decide on
+          - generic [ref=e35]:
+            - text: numbers
+            - generic:
+              - img
+          - text: .
+        - paragraph [ref=e37]: An infinite canvas where a revenue chart, a hand-drawn arrow and a sticky note are the same kind of object. Sketch the argument, drop the real figures in beside it, and settle it in one place.
+        - generic [ref=e39]:
+          - button "Start a board" [ref=e40] [cursor=pointer]:
+            - text: Start a board
+            - img [ref=e41]
+          - link "See what a board holds" [ref=e43] [cursor=pointer]:
+            - /url: "#surface"
+        - paragraph [ref=e45]:
+          - text: Free for five boards. No card.
+          - generic [ref=e46]: ⌘
+          - generic [ref=e47]: /
+          - text: opens the AI,
+          - generic [ref=e48]: ⌥⇧D
+          - text: flips the lights.
+      - generic [ref=e50]:
+        - generic [ref=e54]:
+          - generic [ref=e55]:
+            - generic [ref=e56]: Recurring revenue
+            - generic [ref=e57]: +12.4%
+          - generic [ref=e58]: $63,480
+          - img [ref=e60]
+        - generic:
+          - img
+        - generic [ref=e67]: why did April jump?
+        - generic:
+          - img
+          - generic:
+            - text: Mira
+            - generic: · commenting
+        - generic:
+          - img
+          - generic: Ravi
+        - generic [ref=e68]:
+          - generic [ref=e69]: live, both of us
+          - generic:
+            - img
+        - generic:
+          - generic:
+            - img
+            - generic:
+              - text: You
+              - generic: · just arrived
+    - generic [ref=e70]:
+      - generic [ref=e71]:
+        - generic [ref=e72]:
+          - paragraph [ref=e73]: the whole point
+          - heading "Two kinds of thinking. One surface." [level=2] [ref=e74]:
+            - text: Two kinds of thinking.
+            - text: One surface.
+        - paragraph [ref=e76]: The messy half of the work — the arrow, the maybe, the note someone left at midnight — usually lives in a different tool from the half with the figures in it. So the argument happens in one window and the evidence sits in another, and the two drift apart. Here a chart is a canvas object. It sits in the same coordinate space, the same z-order and the same selection as the scribble beside it, and you can group the two together and drag them somewhere else.
+      - generic [ref=e78]:
+        - generic [ref=e80]:
+          - generic [ref=e81]:
+            - generic [ref=e82]: Unstructured
+            - generic:
+              - img
+            - generic [ref=e83]:
+              - generic:
+                - img
+              - generic [ref=e84]: onboarding
+            - generic [ref=e87]: churn spikes in week 2
+            - generic [ref=e90]: ask support?
+          - generic [ref=e91]:
+            - generic [ref=e92]: Structured
+            - generic [ref=e93]:
+              - generic [ref=e94]:
+                - generic [ref=e95]:
+                  - generic [ref=e96]: Net revenue retention
+                  - generic [ref=e97]: +2.1pt
+                - generic [ref=e98]: 104.2%
+                - img [ref=e100]
+              - generic [ref=e105]:
+                - img [ref=e106]
+                - generic [ref=e111]:
+                  - generic [ref=e112]: Enterprise
+                  - generic [ref=e114]: Team
+                  - generic [ref=e116]: Starter
+                  - generic [ref=e118]: Trial
+            - generic [ref=e120]:
+              - text: Q1 vs Q2
+              - img [ref=e122]
+        - generic:
+          - img
+        - generic [ref=e129]: this arrow is bound to that card
+        - img
+        - generic:
+          - generic: You
+      - generic [ref=e130]:
+        - generic [ref=e131]:
+          - generic:
+            - img
+          - heading "One coordinate space" [level=3] [ref=e132]
+          - paragraph [ref=e133]: Ink and blocks share a z-order and a selection model. Group a chart with the arrow pointing at it and drag both somewhere else.
+        - generic [ref=e134]:
+          - generic:
+            - img
+          - heading "Connectors that stay connected" [level=3] [ref=e135]
+          - paragraph [ref=e136]: Arrows bind to blocks and recompute from live geometry rather than remembering an endpoint. Move the chart; the arrow follows it.
+        - generic [ref=e137]:
+          - generic:
+            - img
+          - heading "Routing that re-forms itself" [level=3] [ref=e138]
+          - paragraph [ref=e139]: Straight, curved, or an elbow that picks which face to leave and enter by, keeps its clearance, and rebuilds its corners when either end moves.
+    - generic [ref=e140]:
+      - generic [ref=e141]:
+        - paragraph [ref=e142]: the box, opened
+        - heading "Built like a drawing tool, not a form." [level=2] [ref=e143]
+      - generic [ref=e144]:
+        - article [ref=e145]:
+          - generic [ref=e146]:
+            - heading "A hand you can dial in" [level=3] [ref=e147]
+            - paragraph [ref=e148]: Every shape is drawn twice by a seeded pen, so a wobble is the same wobble on your screen, on your colleague's, and after an undo. Three settings, from ruler-clean to properly loose.
+          - generic [ref=e149]:
+            - generic [ref=e150]:
+              - generic:
+                - img
+            - generic [ref=e151]:
+              - generic [ref=e152]: Clean
+              - generic [ref=e153]: Hand
+              - generic [ref=e154]: Loose
+        - article [ref=e155]:
+          - generic [ref=e156]:
+            - heading "Notes, at the speed of thinking" [level=3] [ref=e157]
+            - paragraph [ref=e158]:
+              - text: Press
+              - generic [ref=e159]: "9"
+              - text: ", click, type. Seven papers, sans or handwritten, and the text scales with the note when you resize it."
+        - article [ref=e175]:
+          - generic [ref=e176]:
+            - heading "Ink that tapers" [level=3] [ref=e177]
+            - paragraph [ref=e178]: The pen is thin where it lands and thin where it lifts, so a stroke reads as a stroke and not as a pipe.
+          - img [ref=e181]
+        - article [ref=e183]:
+          - generic [ref=e184]:
+            - heading "Six charts, one object model" [level=3] [ref=e185]
+            - paragraph [ref=e186]: KPI cards, revenue summaries, tables and insight cards too — every one of them a thing on the canvas you can move, group and point an arrow at.
+          - generic [ref=e187]:
+            - generic [ref=e188]:
+              - img [ref=e189]
+              - img [ref=e193]
+              - img [ref=e200]
+            - generic [ref=e205]:
+              - generic [ref=e206]: Gauge
+              - generic [ref=e207]: Donut
+              - generic [ref=e208]: Bar
+              - generic [ref=e209]: Grouped
+              - generic [ref=e210]: Line
+              - generic [ref=e211]: Area
+        - article [ref=e212]:
+          - generic [ref=e213]:
+            - heading "Light, dark, and no argument" [level=3] [ref=e214]
+            - paragraph [ref=e215]: The board stores one canonical colour and no theme at all. You can work in the dark while a colleague works in the light and you are both looking at the same stroke.
+          - generic [ref=e216]:
+            - generic [ref=e217]:
+              - generic [ref=e218]:
+                - generic [ref=e219]: MRR
+                - generic [ref=e220]: $63,480
+                - img [ref=e221]
+              - generic [ref=e223]:
+                - text: Light
+                - generic [ref=e224]: ⌥⇧D
+            - generic [ref=e225]:
+              - generic [ref=e226]:
+                - generic [ref=e227]: MRR
+                - generic [ref=e228]: $63,480
+                - img [ref=e229]
+              - generic [ref=e231]:
+                - text: Dark
+                - generic [ref=e232]: ⌥⇧D
+    - generic [ref=e234]:
+      - generic [ref=e235]:
+        - paragraph [ref=e236]: press ⌘ /
+        - heading "Ask for it in a sentence." [level=2] [ref=e237]
+        - paragraph [ref=e238]: The bar sits at the bottom of the board and puts what it makes onto the canvas, next to whatever you were already looking at.
+      - generic [ref=e240]:
+        - generic [ref=e241]: AI
+        - generic [ref=e242]:
+          - paragraph [ref=e243]: A command bar docked at the bottom of a board; as each request is typed, the thing it asked for — a KPI card, a chart, an insight card, three sticky notes, then a frame around them — is placed on the board above it.
+          - generic [ref=e245]:
+            - generic [ref=e246]:
+              - img [ref=e247]
+              - generic [ref=e248]: Analytics
+              - img [ref=e249]
+            - generic [ref=e253]: Claude
+            - img [ref=e255]
+      - paragraph [ref=e258]: With no API key the same sentences are handled by a real intent parser and labelled BUILT-IN. With one, they go to Claude — and the key never leaves the server.
+      - generic [ref=e259]:
+        - generic [ref=e260]:
+          - heading "No engine can put a made-up number on the canvas." [level=3] [ref=e261]:
+            - text: No engine can put a
+            - generic [ref=e262]:
+              - text: made-up number
+              - generic:
+                - img
+            - text: on the canvas.
+          - paragraph [ref=e263]:
+            - text: Canvas operations carry a metric id and a period — never a value.
+            - code [ref=e264]: "\"mrr\""
+            - text: and
+            - code [ref=e265]: "\"Q1 2024\""
+            - text: ", not \"$63,480\". The browser resolves those against the warehouse and works the figure out itself, so the card, the chart, the insight bullets and the reply in the thread always agree. A hallucinated revenue figure is structurally impossible here rather than merely unlikely."
+        - generic [ref=e267]:
+          - generic [ref=e268]:
+            - generic [ref=e269]:
+              - img [ref=e270]
+              - text: what the model returns
+            - text: "{"
+            - text: "op:"
+            - generic [ref=e272]: "\"create\""
+            - text: ","
+            - text: "kind:"
+            - generic [ref=e273]: "\"kpi\""
+            - text: ","
+            - text: "metric:"
+            - generic [ref=e274]: "\"mrr\""
+            - text: ","
+            - text: "period:"
+            - generic [ref=e275]: "\"Q1 2024\""
+            - text: "}"
+            - generic [ref=e276]: ↑ no figure anywhere in here
+          - generic:
+            - img
+          - generic [ref=e277]:
+            - generic [ref=e278]:
+              - generic [ref=e279]:
+                - generic [ref=e280]: Recurring revenue
+                - generic [ref=e281]: +12.4%
+              - generic [ref=e282]: $63,480
+              - img [ref=e284]
+            - paragraph [ref=e289]: computed in your browser, from your data
+    - generic [ref=e291]:
+      - generic [ref=e293]:
+        - generic [ref=e294]:
+          - generic [ref=e295]:
+            - generic [ref=e296]: Q2 planning
+            - generic [ref=e297]: Live
+          - generic [ref=e299]:
+            - generic [ref=e300]:
+              - generic [ref=e301]: MK
+              - generic [ref=e302]: RS
+              - generic [ref=e303]: AO
+              - generic [ref=e304]: JL
+            - generic [ref=e305]:
+              - img [ref=e306]
+              - text: Share
+        - generic [ref=e312]:
+          - generic [ref=e315]:
+            - generic [ref=e316]:
+              - generic [ref=e317]: Active accounts
+              - generic [ref=e318]: +4.8%
+            - generic [ref=e319]: 1,284
+            - img [ref=e321]
+          - generic [ref=e328]: move this to Q3?
+          - generic [ref=e329]:
+            - img [ref=e331]
+            - generic [ref=e333]:
+              - generic [ref=e334]:
+                - generic [ref=e335]: AO
+                - generic [ref=e336]: Ada
+                - generic [ref=e337]: 2m
+              - paragraph [ref=e338]: This is the number the board meeting will ask about. Can we pin the source?
+          - generic:
+            - img
+            - generic:
+              - text: Mira
+              - generic: · drawing
+          - generic:
+            - img
+            - generic: Ravi
+        - generic [ref=e339]:
+          - generic [ref=e340]:
+            - img [ref=e341]
+            - text: Activity history, with restore
+          - generic [ref=e345]: ·
+          - generic [ref=e346]: Viewer · Commenter · Editor
+      - generic [ref=e347]:
+        - generic [ref=e348]:
+          - paragraph [ref=e349]: in the room
+          - heading "Hand over a link. They land in the room." [level=2] [ref=e350]:
+            - text: Hand over a link.
+            - text: They land in the room.
+          - paragraph [ref=e351]: Opening a share link signs someone in, adds them at whatever role the link grants and drops them onto the board. Rotating the link revokes every copy handed out so far without changing the address anyone bookmarked.
+        - list [ref=e352]:
+          - listitem [ref=e353]:
+            - generic:
+              - img
+            - generic [ref=e354]:
+              - heading "Nobody signed out ever sees a board" [level=3] [ref=e355]
+              - paragraph [ref=e356]: The sync socket authenticates on the HTTP upgrade, from the same session cookie the API uses. One that fails is refused before the handshake rather than closed after it.
+          - listitem [ref=e357]:
+            - generic:
+              - img
+            - generic [ref=e358]:
+              - heading "Roles are enforced where it counts" [level=3] [ref=e359]
+              - paragraph [ref=e360]: Viewer, commenter, editor. The browser greys the button out; the server is what drops the write, whatever the client happens to believe.
+          - listitem [ref=e361]:
+            - generic:
+              - img
+            - generic [ref=e362]:
+              - heading "Element-level deltas, not snapshots" [level=3] [ref=e363]
+              - paragraph [ref=e364]: Only what changed goes on the wire. Two people editing different blocks in the same second do not overwrite one another.
+          - listitem [ref=e365]:
+            - generic:
+              - img
+            - generic [ref=e366]:
+              - heading "A closed laptop leaves no ghost" [level=3] [ref=e367]
+              - paragraph [ref=e368]: The client reconnects with backoff and the server pings every fifteen seconds, dropping peers that stop answering. A refused reconnect is diagnosed rather than retried forever.
+    - generic [ref=e370]:
+      - generic [ref=e371]:
+        - paragraph [ref=e372]: what it costs
+        - heading "Free until you outgrow it." [level=2] [ref=e373]
+        - paragraph [ref=e374]: Five boards is enough to run a real project. The paid plan is mostly a way of buying the command bar.
+      - generic [ref=e375]:
+        - generic [ref=e376]:
+          - button "Monthly" [ref=e377]
+          - button "Yearly" [ref=e378]
+        - generic [ref=e379]: yearly keeps 20% of it
+      - generic [ref=e380]:
+        - generic [ref=e382]:
+          - heading "Free" [level=3] [ref=e383]
+          - paragraph [ref=e384]: Enough to run a real project with your team.
+          - generic [ref=e385]:
+            - generic [ref=e386]: $0
+            - generic [ref=e387]: forever
+          - list [ref=e388]:
+            - listitem [ref=e389]:
+              - img [ref=e391]
+              - text: Up to 5 boards
+            - listitem [ref=e393]:
+              - img [ref=e395]
+              - text: Unlimited collaborators on every board
+            - listitem [ref=e397]:
+              - img [ref=e399]
+              - text: Real-time cursors, comments and presence
+            - listitem [ref=e401]:
+              - img [ref=e403]
+              - text: All eight starter templates
+            - listitem [ref=e405]:
+              - img [ref=e407]
+              - text: Share links with viewer, commenter or editor access
+          - button "Start a board" [ref=e409]
+          - generic [ref=e410]:
+            - generic:
+              - img
+            - generic [ref=e411]: boards shared with you never count against the five
+        - generic [ref=e413]:
+          - generic [ref=e414]:
+            - img [ref=e415]
+            - generic [ref=e417]: Premium
+          - generic [ref=e418]:
+            - paragraph [ref=e419]: Unlimited boards, and Claude on every one of them.
+            - generic [ref=e420]:
+              - generic [ref=e421]: $12
+              - generic [ref=e422]: a month
+            - list [ref=e423]:
+              - listitem [ref=e424]:
+                - img [ref=e426]
+                - text: Unlimited boards
+              - listitem [ref=e428]:
+                - img [ref=e430]
+                - text: Claude-powered AI command bar — build, chart and arrange by asking
+              - listitem [ref=e432]:
+                - img [ref=e434]
+                - text: 1,000 AI commands a month
+              - listitem [ref=e436]:
+                - img [ref=e438]
+                - text: AI reads the whole canvas for context, not just your selection
+              - listitem [ref=e440]:
+                - img [ref=e442]
+                - text: Everything in Free, with no board ceiling
+            - button "Start free, upgrade when it pinches" [ref=e444]
+            - paragraph [ref=e445]: Cancel from the billing portal at any time. A lapsed subscription closes the command bar and stops new boards — it never touches the boards you already made.
+    - generic [ref=e448]:
+      - generic:
+        - img
+      - generic [ref=e449]: new board
+      - heading "Open a board. Draw the first thing." [level=2] [ref=e450]:
+        - text: Open a board.
+        - text: Draw the first thing.
+      - paragraph [ref=e451]: It takes an email and about nine seconds. The starter board already has something on it, so there is nothing to stare at.
+      - button "Start a board" [ref=e453] [cursor=pointer]
+      - img
+      - generic:
+        - generic: You
+  - contentinfo [ref=e454]:
+    - generic [ref=e455]:
+      - generic [ref=e456]:
+        - generic [ref=e457]: colab.ai
+        - paragraph [ref=e458]: an infinite canvas that does arithmetic
+      - generic [ref=e459]:
+        - link "Canvas" [ref=e460] [cursor=pointer]:
+          - /url: "#surface"
+        - link "Toolkit" [ref=e461] [cursor=pointer]:
+          - /url: "#canvas"
+        - link "AI" [ref=e462] [cursor=pointer]:
+          - /url: "#ask"
+        - link "Together" [ref=e463] [cursor=pointer]:
+          - /url: "#together"
+        - link "Pricing" [ref=e464] [cursor=pointer]:
+          - /url: "#pricing"
+        - button "Sign in" [ref=e465]

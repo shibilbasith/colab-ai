@@ -14,7 +14,7 @@
 import { makeBinding, rerouteArrows } from '../canvas/bindings'
 import { CHART_PALETTE, COLOR_WORDS, STICKY_COLORS } from '../lib/colors'
 import { currency } from '../lib/format'
-import { unionBox, type Box } from '../lib/math'
+import { rotatedBounds, unionBox, type Box } from '../lib/math'
 import {
   makeChart,
   makeFrame,
@@ -27,15 +27,22 @@ import {
   makeText,
   DEFAULT_STYLE,
 } from '../state/factories'
+import { tableHeight } from '../lib/table'
 import { useStore } from '../state/store'
-import type { BlockKind, CanvasElement, ChartKind } from '../types'
+import type { BlockKind, CanvasElement, ChartKind, Point } from '../types'
 import { deltaFor, findPeriod, metricById, type MetricDef, type Period } from './metrics'
 import { PLAN_MIX, REGION_MIX, TOP_ACCOUNTS } from '../data/business'
+
+/** What an op may create: any block, or a flowchart node. */
+export type CreateKind = BlockKind | 'shape'
+export type NodeShape = 'rect' | 'diamond' | 'ellipse'
 
 export type CanvasOp =
   | {
       op: 'create'
-      kind: BlockKind
+      kind: CreateKind
+      /** For kind 'shape': which outline the node wears. */
+      shape?: NodeShape
       metric?: string
       period?: string
       /** Second window; turns a chart into a like-for-like period comparison. */
@@ -58,10 +65,18 @@ export type CanvasOp =
       h?: number
     }
   | { op: 'connect'; from: number | string; to: number | string; label?: string }
-  | { op: 'arrange'; target?: 'selection' | 'created' | 'all'; layout: 'grid' | 'row' | 'column'; gap?: number }
+  | {
+      op: 'arrange'
+      target?: 'selection' | 'created' | 'all'
+      /** 'flow' ranks nodes by the arrows between them, top to bottom. */
+      layout: 'grid' | 'row' | 'column' | 'flow'
+      gap?: number
+    }
   | { op: 'restyle'; target?: 'selection' | 'created' | 'all'; color?: string; chart?: ChartKind }
   | { op: 'delete'; target: 'selection' | 'all'; kind?: BlockKind }
   | { op: 'focus'; target?: 'selection' | 'created' | 'all' }
+  /** One theme of a clustering: existing elements moved together under a frame. */
+  | { op: 'group'; title?: string; ids: string[] }
 
 export interface OpResult {
   createdIds: string[]
@@ -78,20 +93,17 @@ const GAP = 22
  * ring steps until nothing overlaps, so generated reports never land on top
  * of existing work.
  */
-export function findFreeSpot(w: number, h: number, pad = 40): { x: number; y: number } {
-  const { elements, camera, viewport } = useStore.getState()
+export function findFreeSpot(
+  w: number,
+  h: number,
+  pad = 40,
+  /** Elements about to move out of the way, which do not count as occupying. */
+  ignore?: Set<string>,
+): { x: number; y: number } {
+  const { camera, viewport } = useStore.getState()
   const cx = camera.x + viewport.w / camera.zoom / 2 - w / 2
   const cy = camera.y + viewport.h / camera.zoom / 2 - h / 2
-
-  const collides = (x: number, y: number) =>
-    elements.some(
-      (el) =>
-        el.kind !== 'frame' &&
-        x < el.x + el.w + pad &&
-        x + w + pad > el.x &&
-        y < el.y + el.h + pad &&
-        y + h + pad > el.y,
-    )
+  const collides = (x: number, y: number) => occupied(x, y, w, h, pad, ignore)
 
   if (!collides(cx, cy)) return { x: cx, y: cy }
 
@@ -115,11 +127,43 @@ export function findFreeSpot(w: number, h: number, pad = 40): { x: number; y: nu
   return { x: cx + 600, y: cy }
 }
 
+function occupied(x: number, y: number, w: number, h: number, pad: number, ignore?: Set<string>): boolean {
+  return useStore
+    .getState()
+    .elements.some(
+      (el) =>
+        el.kind !== 'frame' &&
+        !ignore?.has(el.id) &&
+        x < el.x + el.w + pad &&
+        x + w + pad > el.x &&
+        y < el.y + el.h + pad &&
+        y + h + pad > el.y,
+    )
+}
+
+/**
+ * The spot already promised — where the loading skeleton stood — as long as
+ * what actually arrived still fits there. Otherwise, the usual search.
+ */
+function spotAt(anchor: Point | undefined, w: number, h: number): Point {
+  if (anchor && !occupied(anchor.x, anchor.y, w, h, 40)) return anchor
+  return findFreeSpot(w, h)
+}
+
 /* ------------------------------ executor -------------------------------- */
 
-export function applyOps(ops: CanvasOp[], label = 'AI change'): OpResult {
+export function applyOps(
+  input: CanvasOp[],
+  label = 'AI change',
+  /** Where new blocks should go if they fit — the corner of the loading skeleton. */
+  anchor?: Point,
+): OpResult {
   const store = useStore.getState()
   const result: OpResult = { createdIds: [], notes: [] }
+  // A clustering only moves what is selected. Anything else the model adds
+  // alongside — an arrange of the whole board is the usual one — would undo
+  // the themes it just laid out, so a list with groups in it is only groups.
+  const ops = input.some((o) => o.op === 'group') ? input.filter((o) => o.op === 'group') : input
   if (!ops.length) return result
 
   store.pushHistory(label)
@@ -135,12 +179,15 @@ export function applyOps(ops: CanvasOp[], label = 'AI change'): OpResult {
     const y0 = Math.min(...laidOut.map((o) => o.y!))
     const x1 = Math.max(...laidOut.map((o) => o.x! + (o.w ?? defaultSize(o.kind).w)))
     const y1 = Math.max(...laidOut.map((o) => o.y! + (o.h ?? defaultSize(o.kind).h)))
-    const spot = findFreeSpot(x1 - x0, y1 - y0)
+    const spot = spotAt(anchor, x1 - x0, y1 - y0)
     offset = { x: spot.x - x0, y: spot.y - y0 }
   }
 
   const flowing = creates.filter((o) => !(o.x !== undefined && o.y !== undefined))
-  const cursor = flowing.length ? findFreeSpot(...estimateFootprint(flowing)) : { x: 0, y: 0 }
+  // When a designed cluster took the promised spot, the rest find their own.
+  const cursor = flowing.length
+    ? spotAt(laidOut.length ? undefined : anchor, ...estimateFootprint(flowing))
+    : { x: 0, y: 0 }
   let penX = cursor.x
   let penY = cursor.y
   let rowH = 0
@@ -198,6 +245,12 @@ export function applyOps(ops: CanvasOp[], label = 'AI change'): OpResult {
     }
   }
 
+  // Themes are laid out together, side by side, so they are handled as one.
+  const groups = ops.filter((o): o is Extract<CanvasOp, { op: 'group' }> => o.op === 'group')
+  if (groups.length && cluster(groups, result)) {
+    useStore.getState().zoomToFit(result.createdIds, 180)
+  }
+
   if (result.createdIds.length) {
     useStore.getState().setSelection(result.createdIds)
   }
@@ -213,8 +266,10 @@ function estimateFootprint(creates: Extract<CanvasOp, { op: 'create' }>[]): [num
   return [width, height]
 }
 
-function defaultSize(kind: BlockKind): { w: number; h: number } {
+function defaultSize(kind: CreateKind): { w: number; h: number } {
   switch (kind) {
+    case 'shape':
+      return { w: 200, h: 96 }
     case 'kpi':
       return { w: 236, h: 148 }
     case 'chart':
@@ -288,8 +343,12 @@ function buildElement(
     case 'chart':
       return sized(buildChart(op, metric, period, result, author), size)
 
-    case 'table':
-      return sized(buildTable(op, metric, period, author), size)
+    case 'table': {
+      // A table is sized to its rows unless the op asked for a height: nothing
+      // scrolls inside one, so a twelve-row table must arrive twelve rows tall.
+      const table = buildTable(op, metric, period, author)
+      return sized(table, { w: size.w, h: op.h ?? tableHeight(table.rows.length) })
+    }
 
     case 'insight':
       return sized(
@@ -325,9 +384,37 @@ function buildElement(
     case 'frame':
       return sized(makeFrame(0, 0, size.w, size.h, author, op.title ?? 'Section'), size)
 
+    case 'shape': {
+      const shape = op.shape ?? 'rect'
+      const label = op.text ?? op.title ?? ''
+      // A label is one line, so the node is as wide as its words — and wider
+      // still for a diamond or an ellipse, which lose width towards the edges.
+      const spread = shape === 'diamond' ? 1.3 : shape === 'ellipse' ? 1.2 : 1
+      const fit = Math.round(labelWidth(label) * spread + (shape === 'rect' ? 48 : 64))
+      const w = op.w ?? Math.min(520, Math.max(size.w, fit))
+      const h = op.h ?? (shape === 'diamond' ? 132 : size.h)
+      return makeShape(
+        shape,
+        { x: 0, y: 0, w, h },
+        { ...DEFAULT_STYLE, ...(op.color ? { stroke: COLOR_WORDS[op.color.toLowerCase()] ?? op.color } : {}) },
+        author,
+        { label },
+      )
+    }
+
     default:
       return null
   }
+}
+
+let measurer: CanvasRenderingContext2D | null = null
+
+/** A shape label's width, in the font the canvas draws it with (render.ts). */
+function labelWidth(text: string): number {
+  measurer ??= document.createElement('canvas').getContext('2d')
+  if (!measurer) return text.length * 9
+  measurer.font = '500 16px Inter, system-ui, sans-serif'
+  return measurer.measureText(text).width
 }
 
 function sized<T extends CanvasElement>(el: T, size: { w: number; h: number }): T {
@@ -459,6 +546,13 @@ function connect(op: Extract<CanvasOp, { op: 'connect' }>, result: OpResult) {
   const resolve = (ref: number | string): string | null => {
     if (typeof ref === 'number') return result.createdIds[ref] ?? null
     if (s.elements.some((e) => e.id === ref)) return ref
+    // A node made in this same list, named by its exact words — sturdier than
+    // an index, which a model miscounts as soon as a flowchart branches.
+    const exact = ref.trim().toLowerCase()
+    const made = s.elements.find(
+      (e) => result.createdIds.includes(e.id) && e.family === 'shape' && e.label?.trim().toLowerCase() === exact,
+    )
+    if (made) return made.id
     // Allow naming a block by its visible title.
     const needle = ref.toLowerCase()
     const match = s.elements.find((e) => {
@@ -478,13 +572,22 @@ function connect(op: Extract<CanvasOp, { op: 'connect' }>, result: OpResult) {
   const fromId = resolve(op.from)
   const toId = resolve(op.to)
   if (!fromId || !toId || fromId === toId) return
+  // The same arrow twice is one arrow drawn on top of itself.
+  const drawn = s.elements.some(
+    (e) =>
+      result.createdIds.includes(e.id) &&
+      e.family === 'shape' &&
+      e.startBinding?.elementId === fromId &&
+      e.endBinding?.elementId === toId,
+  )
+  if (drawn) return
 
   const from = s.elements.find((e) => e.id === fromId)!
   const to = s.elements.find((e) => e.id === toId)!
   const arrow = makeShape(
     'arrow',
     { x: from.x + from.w / 2, y: from.y + from.h / 2, w: 0, h: 0 },
-    { ...DEFAULT_STYLE, stroke: '#6b64ef', roughness: 0.6 },
+    { ...DEFAULT_STYLE, stroke: '#b08600', roughness: 0.6 },
     s.me.id,
     {
       points: [
@@ -504,11 +607,22 @@ function connect(op: Extract<CanvasOp, { op: 'connect' }>, result: OpResult) {
 
 function arrange(op: Extract<CanvasOp, { op: 'arrange' }>, result: OpResult) {
   const s = useStore.getState()
-  const ids = resolveTargets(op.target ?? 'selection', result)
-  if (ids.length < 2) return
-  const picked = s.elements.filter((e) => ids.includes(e.id))
+  // Unaimed, an arrange after creating means the new blocks, not whatever
+  // happened to be selected when the command was sent.
+  const ids = resolveTargets(op.target ?? (result.createdIds.length ? 'created' : 'selection'), result)
+  // Arrows are not laid out; they follow what they are glued to.
+  const picked = s.elements.filter((e) => ids.includes(e.id) && !isConnector(e))
+  if (picked.length < 2) return
   const box: Box = unionBox(picked.map((e) => ({ x: e.x, y: e.y, w: e.w, h: e.h })))!
   const gap = op.gap ?? GAP
+
+  if (op.layout === 'flow') {
+    flow(picked, box, s.elements)
+    rerouteGlued(picked.map((el) => el.id))
+    result.notes.push(`Laid out ${picked.length} steps as a flow`)
+    return
+  }
+
   const cols =
     op.layout === 'row' ? picked.length : op.layout === 'column' ? 1 : Math.ceil(Math.sqrt(picked.length))
 
@@ -529,7 +643,199 @@ function arrange(op: Extract<CanvasOp, { op: 'arrange' }>, result: OpResult) {
   })
 
   useStore.getState().updateElements(patches)
+  rerouteGlued(picked.map((el) => el.id))
   result.notes.push(`Arranged ${picked.length} items into a ${op.layout}`)
+}
+
+const FLOW_GAP_X = 48
+const FLOW_GAP_Y = 64
+
+/**
+ * A layered layout: each node sits one rank below the furthest node that
+ * points at it, and each rank is a centred row. Arrows that loop back to an
+ * earlier step are ignored when ranking, so a retry loop cannot push its
+ * own start to the bottom.
+ */
+function flow(picked: CanvasElement[], box: Box, elements: CanvasElement[]) {
+  const ids = new Set(picked.map((el) => el.id))
+  const out = new Map<string, string[]>()
+  const incoming = new Map<string, number>()
+  for (const el of elements) {
+    if (el.family !== 'shape' || !el.startBinding || !el.endBinding) continue
+    const a = el.startBinding.elementId
+    const b = el.endBinding.elementId
+    if (!ids.has(a) || !ids.has(b)) continue
+    out.set(a, [...(out.get(a) ?? []), b])
+    incoming.set(b, (incoming.get(b) ?? 0) + 1)
+  }
+
+  // Walk from the roots in order, keeping only forward edges (no back-edges
+  // into the current path), and take the longest path to each node.
+  const rank = new Map<string, number>()
+  const onPath = new Set<string>()
+  // Longest path can revisit a node once per route to it; the budget keeps a
+  // densely wired selection from turning that into a stall.
+  let budget = 20_000
+  const visit = (id: string, depth: number) => {
+    if (--budget < 0 || onPath.has(id) || (rank.get(id) ?? -1) >= depth) return
+    rank.set(id, depth)
+    onPath.add(id)
+    for (const next of out.get(id) ?? []) visit(next, depth + 1)
+    onPath.delete(id)
+  }
+  const roots = picked.filter((el) => !incoming.get(el.id))
+  for (const root of roots.length ? roots : picked.slice(0, 1)) visit(root.id, 0)
+  // Anything unreachable goes below the rest, in its original order.
+  let spare = Math.max(-1, ...rank.values()) + 1
+  for (const el of picked) if (!rank.has(el.id)) rank.set(el.id, spare++)
+
+  const rows = new Map<number, CanvasElement[]>()
+  for (const el of picked) rows.set(rank.get(el.id)!, [...(rows.get(rank.get(el.id)!) ?? []), el])
+
+  const widths = [...rows.values()].map((row) => row.reduce((w, el) => w + el.w, 0) + FLOW_GAP_X * (row.length - 1))
+  const centre = box.x + Math.max(...widths) / 2
+
+  const patches: { id: string; patch: { x: number; y: number } }[] = []
+  let y = box.y
+  for (const r of [...rows.keys()].sort((a, b) => a - b)) {
+    const row = rows.get(r)!
+    const width = row.reduce((w, el) => w + el.w, 0) + FLOW_GAP_X * (row.length - 1)
+    let x = centre - width / 2
+    for (const el of row) {
+      // Centred on the row's line, so a diamond and a box share a middle.
+      const rowH = Math.max(...row.map((n) => n.h))
+      patches.push({ id: el.id, patch: { x, y: y + (rowH - el.h) / 2 } })
+      x += el.w + FLOW_GAP_X
+    }
+    y += Math.max(...row.map((n) => n.h)) + FLOW_GAP_Y
+  }
+  useStore.getState().updateElements(patches)
+}
+
+const isConnector = (el: CanvasElement) => el.family === 'shape' && (el.kind === 'arrow' || el.kind === 'line')
+
+/** Arrows glued to anything that just moved have to find its new edge. */
+function rerouteGlued(movedIds: string[]) {
+  const moved = new Set(movedIds)
+  const { elements } = useStore.getState()
+  const glued = elements
+    .filter(
+      (el) =>
+        el.family === 'shape' &&
+        ((el.startBinding && moved.has(el.startBinding.elementId)) ||
+          (el.endBinding && moved.has(el.endBinding.elementId))),
+    )
+    .map((el) => el.id)
+  if (glued.length) useStore.setState({ elements: rerouteArrows(elements, glued) })
+}
+
+/* -------------------------------- clustering ----------------------------- */
+
+const FRAME_PAD = 32
+const FRAME_GAP = 64
+
+/**
+ * Sort the selection into themes the model named. Each theme's members are
+ * gridded inside a frame titled with the theme, and the frames sit in a row
+ * from where the selection began — so the board keeps its place and nothing
+ * new is written, only moved.
+ *
+ * The ids came off the wire: unknown ones are dropped, an id claimed twice
+ * stays with its first theme, and anything selected that the model forgot
+ * lands in "Other" rather than being left under a frame it does not belong to.
+ */
+function cluster(groups: Extract<CanvasOp, { op: 'group' }>[], result: OpResult): boolean {
+  const s = useStore.getState()
+  const byId = new Map(s.elements.map((el) => [el.id, el]))
+  const movable = (el: CanvasElement | undefined): el is CanvasElement =>
+    !!el && el.kind !== 'frame' && !isConnector(el)
+
+  const claimed = new Set<string>()
+  const themes = groups
+    .map((g) => {
+      const members = g.ids
+        .map((id) => byId.get(id))
+        .filter(movable)
+        .filter((el) => !claimed.has(el.id) && claimed.add(el.id))
+      return { title: g.title?.trim() || 'Theme', members }
+    })
+    .filter((t) => t.members.length)
+
+  const stray = s.selection.map((id) => byId.get(id)).filter(movable).filter((el) => !claimed.has(el.id))
+  if (stray.length) themes.push({ title: 'Other', members: stray })
+  if (!themes.length) return false
+
+  const all = themes.flatMap((t) => t.members)
+  const moved = new Set(all.map((el) => el.id))
+
+  // Laid out from (0, 0) first, then dropped where it fits: where the
+  // selection began if the themes fit there, free canvas if they would
+  // spread over something that is not part of them.
+  const origin = { x: 0, y: 0 }
+  const patches: { id: string; patch: { x: number; y: number } }[] = []
+  const frames: CanvasElement[] = []
+  let frameX = origin.x
+
+  for (const theme of themes) {
+    const cols = Math.ceil(Math.sqrt(theme.members.length))
+    let penX = frameX + FRAME_PAD
+    let penY = origin.y + FRAME_PAD
+    let rowH = 0
+    let right = penX
+
+    theme.members.forEach((el, i) => {
+      if (i > 0 && i % cols === 0) {
+        penX = frameX + FRAME_PAD
+        penY += rowH + GAP
+        rowH = 0
+      }
+      patches.push({ id: el.id, patch: { x: penX, y: penY } })
+      penX += el.w + GAP
+      right = Math.max(right, penX - GAP)
+      rowH = Math.max(rowH, el.h)
+    })
+
+    const w = right - frameX + FRAME_PAD
+    const h = penY + rowH - origin.y + FRAME_PAD
+    frames.push(makeFrame(frameX, origin.y, w, h, s.me.id, theme.title))
+    frameX += w + FRAME_GAP
+  }
+
+  const footprint = unionBox(frames.map((f) => ({ x: f.x, y: f.y, w: f.w, h: f.h })))!
+  const start = unionBox(all.map(rotatedBounds))!
+  const overlaps = s.elements.some(
+    (el) =>
+      !moved.has(el.id) &&
+      el.kind !== 'frame' &&
+      !isConnector(el) &&
+      start.x < el.x + el.w &&
+      start.x + footprint.w > el.x &&
+      start.y < el.y + el.h &&
+      start.y + footprint.h > el.y,
+  )
+  const at = overlaps ? findFreeSpot(footprint.w, footprint.h, 40, moved) : { x: start.x, y: start.y }
+  for (const p of patches) {
+    p.patch.x += at.x
+    p.patch.y += at.y
+  }
+  for (const f of frames) {
+    f.x += at.x
+    f.y += at.y
+  }
+
+  s.updateElements(patches)
+  // Frames go just beneath the lowest member, so they sit behind what they hold.
+  useStore.setState((state) => {
+    const lowest = state.elements.findIndex((el) => moved.has(el.id))
+    const elements = [...state.elements]
+    elements.splice(Math.max(0, lowest), 0, ...frames)
+    return { elements }
+  })
+  rerouteGlued([...moved])
+
+  result.createdIds.push(...frames.map((f) => f.id))
+  result.notes.push(`Sorted ${all.length} items into ${themes.length} themes`)
+  return true
 }
 
 function restyle(op: Extract<CanvasOp, { op: 'restyle' }>, result: OpResult) {

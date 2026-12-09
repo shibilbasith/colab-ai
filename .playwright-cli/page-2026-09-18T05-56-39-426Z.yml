@@ -1,0 +1,128 @@
+- generic [ref=e3]:
+  - article [ref=e6]:
+    - textbox "Document title" [ref=e7]:
+      - /placeholder: Untitled
+      - text: Untitled board
+    - generic [ref=e8]:
+      - generic [ref=e9]: 0 words
+      - button "Ask AI" [ref=e10] [cursor=pointer]:
+        - img [ref=e11]
+        - text: Ask AI
+    - button "Start writing — type '/' for headings, lists, to-dos and more" [ref=e13]
+  - separator "Resize document and canvas" [ref=e15]
+  - generic [ref=e16]:
+    - generic [ref=e17]:
+      - img
+    - generic [ref=e19]:
+      - button "Select V" [ref=e20] [cursor=pointer]:
+        - img [ref=e21]
+        - tooltip "Select V":
+          - text: Select
+          - generic: V
+      - button "Hand — pan the canvas H" [ref=e23] [cursor=pointer]:
+        - img [ref=e24]
+        - tooltip "Hand — pan the canvas H":
+          - text: Hand — pan the canvas
+          - generic: H
+      - button "Shapes — Rectangle R" [ref=e31] [cursor=pointer]:
+        - img [ref=e32]
+        - tooltip "Shapes — Rectangle R":
+          - text: Shapes — Rectangle
+          - generic: R
+      - button "Arrow — straight A" [ref=e35] [cursor=pointer]:
+        - img [ref=e36]
+        - tooltip "Arrow — straight A":
+          - text: Arrow — straight
+          - generic: A
+      - button "Draw P" [ref=e39] [cursor=pointer]:
+        - img [ref=e40]
+        - tooltip "Draw P":
+          - text: Draw
+          - generic: P
+      - button "Text T" [ref=e43] [cursor=pointer]:
+        - img [ref=e44]
+        - tooltip "Text T":
+          - text: Text
+          - generic: T
+      - button "Sticky note N" [ref=e46] [cursor=pointer]:
+        - img [ref=e47]
+        - tooltip "Sticky note N":
+          - text: Sticky note
+          - generic: "N"
+      - button "Emoji M" [ref=e51] [cursor=pointer]:
+        - img [ref=e52]
+        - tooltip "Emoji M":
+          - text: Emoji
+          - generic: M
+      - button "Analytics block B" [ref=e56] [cursor=pointer]:
+        - img [ref=e57]
+        - tooltip "Analytics block B":
+          - text: Analytics block
+          - generic: B
+      - button "Comment C" [ref=e59] [cursor=pointer]:
+        - img [ref=e60]
+        - tooltip "Comment C":
+          - text: Comment
+          - generic: C
+      - button "More tools" [ref=e63] [cursor=pointer]:
+        - img [ref=e64]
+        - tooltip "More tools"
+      - button "Ask AI Ask AI ⌘/" [ref=e69] [cursor=pointer]:
+        - img [ref=e70]
+        - text: Ask AI
+        - tooltip "Ask AI ⌘/":
+          - text: Ask AI
+          - generic: ⌘/
+    - generic:
+      - generic [ref=e72]:
+        - button "Zoom out — ⌘−" [ref=e73] [cursor=pointer]:
+          - img [ref=e74]
+        - button "100%" [ref=e75] [cursor=pointer]
+        - button "Zoom in — ⌘+" [ref=e76] [cursor=pointer]:
+          - img [ref=e77]
+      - generic [ref=e78]:
+        - button "Undo — ⌘Z" [disabled] [ref=e79]:
+          - img [ref=e80]
+        - button "Redo — ⌘⇧Z" [disabled] [ref=e83]:
+          - img [ref=e84]
+      - generic [ref=e87]:
+        - button "Hide the grid backdrop — '" [ref=e88] [cursor=pointer]:
+          - img [ref=e89]
+        - button "Fit" [ref=e90] [cursor=pointer]
+  - banner:
+    - generic [ref=e91]:
+      - button "Menu" [ref=e93] [cursor=pointer]:
+        - img [ref=e94]
+      - button "All boards" [ref=e95] [cursor=pointer]:
+        - img [ref=e96]
+    - radiogroup "Board view" [ref=e99]:
+      - radio "Document" [ref=e100] [cursor=pointer]:
+        - img [ref=e101]
+        - generic [ref=e104]: Document
+      - radio "Both" [checked] [ref=e105] [cursor=pointer]:
+        - img [ref=e106]
+        - generic [ref=e108]: Both
+      - radio "Canvas" [ref=e109] [cursor=pointer]:
+        - img [ref=e110]
+        - generic [ref=e114]: Canvas
+    - generic:
+      - generic [ref=e115] [cursor=pointer]: Reports
+      - generic: /
+      - button "Untitled board" [ref=e116] [cursor=pointer]:
+        - text: Untitled board
+        - img [ref=e117]
+    - generic:
+      - generic: Connecting to the board…
+    - generic:
+      - generic [ref=e119]:
+        - button "Comments" [ref=e120] [cursor=pointer]:
+          - img [ref=e121]
+        - button "Activity & version history" [ref=e123] [cursor=pointer]:
+          - img [ref=e124]
+        - button "Timer & voting" [ref=e129] [cursor=pointer]:
+          - img [ref=e130]
+      - generic [ref=e133]:
+        - generic "(you) · Viewer · connecting" [ref=e136]
+        - button "Share" [ref=e138] [cursor=pointer]:
+          - img [ref=e139]
+          - text: Share

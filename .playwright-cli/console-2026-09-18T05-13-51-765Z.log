@@ -1,0 +1,4 @@
+[     168ms] [WARNING] WebSocket connection to 'ws://localhost:5173/colab-sync?board=cmu6i6iwu0002glr4lsy2l8wa' failed: WebSocket is closed before the connection is established. @ http://localhost:5173/src/state/collab.ts?t=1789708259592:308
+[   58066ms] [ERROR] WebSocket connection to 'ws://localhost:5173/colab-sync?board=cmu6i6iwu0002glr4lsy2l8wa' failed: Connection closed before receiving a handshake response @ http://localhost:5173/src/state/collab.ts?t=1789708259592:130
+[   58082ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:5173/api/boards/cmu6i6iwu0002glr4lsy2l8wa:0
+[   92747ms] [WARNING] WebSocket connection to 'ws://localhost:5173/colab-sync?board=cmu6i6iwu0002glr4lsy2l8wa' failed: WebSocket is closed before the connection is established. @ http://localhost:5173/src/state/collab.ts?t=1789708259592:308

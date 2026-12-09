@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Engine } from '../ai/client'
 import { PEER_COLORS, STICKY_COLORS } from '../lib/colors'
 import { uid } from '../lib/id'
 import { rotatedBounds, unionBox } from '../lib/math'
@@ -37,9 +38,19 @@ export interface AiMessage {
   role: 'user' | 'assistant'
   text: string
   at: number
-  /** Which engine answered — surfaced so nobody mistakes local for Claude. */
-  engine?: 'local' | 'claude'
+  /** Which engine answered — surfaced so nobody mistakes local for a model. */
+  engine?: Engine
   elementIds?: string[]
+}
+
+/**
+ * Why the command bar is closed. `upgrade` says Premium would open it: always
+ * for `plan`, and for `quota` when the allowance used up was Free's taster.
+ */
+export interface AiLock {
+  reason: 'plan' | 'quota'
+  message: string
+  upgrade?: boolean
 }
 
 const HISTORY_LIMIT = 80
@@ -96,6 +107,12 @@ export interface AppState {
   boardId: string | null
   /** Set when the server refused a write the UI thought was allowed. */
   denied: 'read_only' | 'no_comments' | null
+  /**
+   * The peer whose view this camera is tracking. Any camera move of our own
+   * lets go of it — the follow controller writes the camera directly, so it
+   * does not trip that.
+   */
+  following: string | null
 
   /* ---------------------------------- ai --------------------------------- */
   aiBusy: boolean
@@ -103,10 +120,10 @@ export interface AppState {
   aiAvailable: boolean
   /**
    * Why the command bar is not usable, when it is not. `plan` means this
-   * account has not bought it — the only one the bar offers an upgrade for.
-   * `quota` means it has, and has used the month's allowance.
+   * account has no AI at all. `quota` means the month's allowance is spent —
+   * a paid one, with nothing to sell, or Free's taster, which `upgrade` marks.
    */
-  aiLock: { reason: 'plan' | 'quota'; message: string } | null
+  aiLock: AiLock | null
 
   /* -------------------------------- actions ------------------------------ */
   setTool: (tool: Tool) => void
@@ -159,7 +176,7 @@ export interface AppState {
   setActiveThread: (id: string | null) => void
 
   addThread: (thread: CommentThread) => void
-  addReply: (threadId: string, body: string) => void
+  addReply: (threadId: string, body: string, mentions?: string[]) => void
   resolveThread: (threadId: string, resolved: boolean) => void
   deleteThread: (threadId: string) => void
 
@@ -169,13 +186,14 @@ export interface AppState {
   renameMe: (name: string) => void
   setConnection: (status: Connection) => void
   setDenied: (reason: 'read_only' | 'no_comments' | null) => void
+  setFollowing: (peerId: string | null) => void
   upsertPeer: (peer: Peer) => void
   removePeer: (id: string) => void
   prunePeers: () => void
 
   setAiBusy: (busy: boolean) => void
   setAiAvailable: (available: boolean) => void
-  setAiLock: (lock: { reason: 'plan' | 'quota'; message: string } | null) => void
+  setAiLock: (lock: AiLock | null) => void
   pushAiMessage: (msg: AiMessage) => void
 
   /** True when the current role may mutate the document. */
@@ -261,6 +279,7 @@ export const useStore = create<AppState>()((set, get) => ({
   connection: 'connecting',
   boardId: null,
   denied: null,
+  following: null,
 
   aiBusy: false,
   aiMessages: [],
@@ -279,7 +298,7 @@ export const useStore = create<AppState>()((set, get) => ({
     })),
 
   setToolLocked: (toolLocked) => set({ toolLocked }),
-  setCamera: (camera) => set({ camera: { ...camera, zoom: clampZoom(camera.zoom) } }),
+  setCamera: (camera) => set({ camera: { ...camera, zoom: clampZoom(camera.zoom) }, following: null }),
   setViewport: (w, h) => set({ viewport: { w, h } }),
 
   zoomBy: (factor, anchor) => {
@@ -290,7 +309,7 @@ export const useStore = create<AppState>()((set, get) => ({
     // Keep the world point under the anchor pinned while the scale changes.
     const wx = px / camera.zoom + camera.x
     const wy = py / camera.zoom + camera.y
-    set({ camera: { x: wx - px / zoom, y: wy - py / zoom, zoom } })
+    set({ camera: { x: wx - px / zoom, y: wy - py / zoom, zoom }, following: null })
   },
 
   zoomTo: (zoom) => {
@@ -298,7 +317,7 @@ export const useStore = create<AppState>()((set, get) => ({
     const next = clampZoom(zoom)
     const cx = viewport.w / 2 / camera.zoom + camera.x
     const cy = viewport.h / 2 / camera.zoom + camera.y
-    set({ camera: { x: cx - viewport.w / 2 / next, y: cy - viewport.h / 2 / next, zoom: next } })
+    set({ camera: { x: cx - viewport.w / 2 / next, y: cy - viewport.h / 2 / next, zoom: next }, following: null })
   },
 
   zoomToFit: (ids, padding = 120) => {
@@ -316,10 +335,11 @@ export const useStore = create<AppState>()((set, get) => ({
         y: box.y + box.h / 2 - viewport.h / 2 / zoom,
         zoom,
       },
+      following: null,
     })
   },
 
-  resetView: () => set({ camera: { x: -80, y: -60, zoom: 1 } }),
+  resetView: () => set({ camera: { x: -80, y: -60, zoom: 1 }, following: null }),
 
   /* -------------------------------- history ------------------------------ */
 
@@ -612,7 +632,7 @@ export const useStore = create<AppState>()((set, get) => ({
 
   addThread: (thread) => set((s) => ({ comments: [...s.comments, thread], activeThreadId: thread.id })),
 
-  addReply: (threadId, body) =>
+  addReply: (threadId, body, mentions) =>
     set((s) => ({
       comments: s.comments.map((c) =>
         c.id === threadId
@@ -626,6 +646,7 @@ export const useStore = create<AppState>()((set, get) => ({
                   authorName: s.me.name,
                   body,
                   at: Date.now(),
+                  ...(mentions?.length ? { mentions } : {}),
                 },
               ],
             }
@@ -656,12 +677,13 @@ export const useStore = create<AppState>()((set, get) => ({
 
   setConnection: (connection) => set({ connection }),
   setDenied: (denied) => set({ denied }),
+  setFollowing: (following) => set({ following }),
   upsertPeer: (peer) => set((s) => ({ peers: { ...s.peers, [peer.id]: peer } })),
   removePeer: (id) =>
     set((s) => {
       const peers = { ...s.peers }
       delete peers[id]
-      return { peers }
+      return { peers, following: s.following === id ? null : s.following }
     }),
 
   prunePeers: () =>
@@ -670,7 +692,8 @@ export const useStore = create<AppState>()((set, get) => ({
       const peers = Object.fromEntries(
         Object.entries(s.peers).filter(([, p]) => now - p.lastSeen < PEER_TIMEOUT),
       )
-      return Object.keys(peers).length === Object.keys(s.peers).length ? s : { peers }
+      if (Object.keys(peers).length === Object.keys(s.peers).length) return s
+      return { peers, following: s.following && peers[s.following] ? s.following : null }
     }),
 
   /* ---------------------------------- ai --------------------------------- */

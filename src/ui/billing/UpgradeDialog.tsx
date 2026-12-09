@@ -98,7 +98,7 @@ export function UpgradeDialog() {
 
             <p className="on-wash-dim text-[11px] leading-relaxed">
               Cancel any time from the billing portal. Your boards stay yours either way — a
-              lapsed plan locks the AI bar and new boards, never the work already on them.
+              lapsed plan limits AI and new boards, never the work already on them.
             </p>
           </section>
 

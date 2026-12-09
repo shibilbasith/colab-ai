@@ -1,5 +1,6 @@
 /** The board list as /api/boards hands it over, plus the labels the rows use. */
 
+import type { SearchHit } from '../../lib/searchtext'
 import type { Role } from '../../types'
 
 export interface Person {
@@ -19,8 +20,20 @@ export interface BoardSummary {
   updatedAt: string
   createdAt: string
   joinedAt: string
+  /** The team it belongs to, or null for a personal board. */
+  teamId: string | null
+  /** Its folder within that team, if filed. */
+  folderId: string | null
   owner: Person
   online: Person[]
+}
+
+/** Where a search matched inside a board — see server/boards/search.ts. */
+export interface BoardMatch {
+  nameMatch: boolean
+  hits: SearchHit[]
+  /** Every match on the board, of which `hits` are the first few. */
+  total: number
 }
 
 /** "Today" / "Yesterday" / "12 Mar" — the granularity a board list reads at. */

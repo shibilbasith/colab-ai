@@ -1,0 +1,102 @@
+- generic [ref=e768]:
+  - generic [ref=e769]:
+    - img
+  - banner:
+    - generic [ref=e771]:
+      - button "Menu" [ref=e773] [cursor=pointer]:
+        - img [ref=e774]
+      - button "All boards" [ref=e775] [cursor=pointer]:
+        - img [ref=e776]
+    - generic:
+      - generic [ref=e779] [cursor=pointer]: Reports
+      - generic: /
+      - button "Untitled" [ref=e780] [cursor=pointer]:
+        - text: Untitled
+        - img [ref=e781]
+    - generic:
+      - generic [ref=e783]:
+        - button "Comments" [ref=e784] [cursor=pointer]:
+          - img [ref=e785]
+        - button "Activity & version history" [ref=e787] [cursor=pointer]:
+          - img [ref=e788]
+      - generic [ref=e792]:
+        - generic "AI Smoke (you) · Owner" [ref=e795]: AS
+        - button "Share" [ref=e797] [cursor=pointer]:
+          - img [ref=e798]
+          - text: Share
+  - generic [ref=e804]:
+    - button "Select V" [ref=e805] [cursor=pointer]:
+      - img [ref=e806]
+      - tooltip "Select V":
+        - text: Select
+        - generic: V
+    - button "Hand — pan the canvas H" [ref=e808] [cursor=pointer]:
+      - img [ref=e809]
+      - tooltip "Hand — pan the canvas H":
+        - text: Hand — pan the canvas
+        - generic: H
+    - button "Shapes — Rectangle R" [ref=e816] [cursor=pointer]:
+      - img [ref=e817]
+      - tooltip "Shapes — Rectangle R":
+        - text: Shapes — Rectangle
+        - generic: R
+    - button "Arrow — straight A" [ref=e820] [cursor=pointer]:
+      - img [ref=e821]
+      - tooltip "Arrow — straight A":
+        - text: Arrow — straight
+        - generic: A
+    - button "Draw P" [ref=e824] [cursor=pointer]:
+      - img [ref=e825]
+      - tooltip "Draw P":
+        - text: Draw
+        - generic: P
+    - button "Text T" [ref=e828] [cursor=pointer]:
+      - img [ref=e829]
+      - tooltip "Text T":
+        - text: Text
+        - generic: T
+    - button "Sticky note N" [ref=e831] [cursor=pointer]:
+      - img [ref=e832]
+      - tooltip "Sticky note N":
+        - text: Sticky note
+        - generic: "N"
+    - button "Emoji M" [ref=e836] [cursor=pointer]:
+      - img [ref=e837]
+      - tooltip "Emoji M":
+        - text: Emoji
+        - generic: M
+    - button "Analytics block B" [ref=e841] [cursor=pointer]:
+      - img [ref=e842]
+      - tooltip "Analytics block B":
+        - text: Analytics block
+        - generic: B
+    - button "Comment C" [ref=e844] [cursor=pointer]:
+      - img [ref=e845]
+      - tooltip "Comment C":
+        - text: Comment
+        - generic: C
+    - button "More tools" [ref=e848] [cursor=pointer]:
+      - img [ref=e849]
+      - tooltip "More tools"
+    - button "Ask AI Ask AI ⌘/" [ref=e854] [cursor=pointer]:
+      - img [ref=e855]
+      - text: Ask AI
+      - tooltip "Ask AI ⌘/":
+        - text: Ask AI
+        - generic: ⌘/
+  - generic:
+    - generic [ref=e857]:
+      - button "Zoom out — ⌘−" [ref=e858] [cursor=pointer]:
+        - img [ref=e859]
+      - button "100%" [ref=e860] [cursor=pointer]
+      - button "Zoom in — ⌘+" [ref=e861] [cursor=pointer]:
+        - img [ref=e862]
+    - generic [ref=e863]:
+      - button "Undo — ⌘Z" [disabled] [ref=e864]:
+        - img [ref=e865]
+      - button "Redo — ⌘⇧Z" [disabled] [ref=e868]:
+        - img [ref=e869]
+    - generic [ref=e872]:
+      - button "Hide the grid backdrop — '" [ref=e873] [cursor=pointer]:
+        - img [ref=e874]
+      - button "Fit" [ref=e875] [cursor=pointer]

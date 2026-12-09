@@ -1,0 +1,100 @@
+- generic [ref=e557]:
+  - complementary [ref=e558]:
+    - generic [ref=e559]:
+      - generic [ref=e560]: AI
+      - generic [ref=e561]:
+        - generic [ref=e562]: AI Smoke
+        - generic [ref=e563]: ai-smoke@example.test
+      - button "New board" [ref=e564] [cursor=pointer]:
+        - img [ref=e565]
+    - generic [ref=e567]:
+      - img
+      - textbox "Search boards" [ref=e568]
+    - navigation [ref=e569]:
+      - button "Home" [ref=e570] [cursor=pointer]:
+        - img [ref=e572]
+        - generic [ref=e575]: Home
+      - button "Recent" [ref=e576] [cursor=pointer]:
+        - img [ref=e578]
+        - generic [ref=e581]: Recent
+      - button "Starred" [ref=e582] [cursor=pointer]:
+        - img [ref=e584]
+        - generic [ref=e586]: Starred
+      - button "Shared with me" [ref=e587] [cursor=pointer]:
+        - img [ref=e589]
+        - generic [ref=e595]: Shared with me
+    - generic [ref=e596]:
+      - paragraph [ref=e597]: Spaces
+      - generic [ref=e598]:
+        - paragraph [ref=e599]:
+          - img [ref=e600]
+          - text: No spaces yet
+        - paragraph [ref=e602]: Boards you share land in your list directly — grouping comes later.
+    - button "Premium Unlimited boards · AI unlocked" [ref=e604] [cursor=pointer]:
+      - img [ref=e605]
+      - generic [ref=e607]:
+        - generic [ref=e608]: Premium
+        - generic [ref=e609]: Unlimited boards · AI unlocked
+  - generic [ref=e610]:
+    - banner [ref=e611]:
+      - generic [ref=e612]:
+        - generic [ref=e613]: colab.ai
+        - button "Premium" [ref=e614] [cursor=pointer]:
+          - img [ref=e615]
+          - text: Premium
+      - generic [ref=e617]:
+        - button "New board" [ref=e618] [cursor=pointer]:
+          - img [ref=e619]
+          - text: New board
+        - button "Account" [ref=e621] [cursor=pointer]:
+          - generic "AI Smoke" [ref=e622]: AS
+    - main [ref=e623]:
+      - generic [ref=e624]:
+        - generic [ref=e625]:
+          - button "Start from a template" [expanded] [ref=e626] [cursor=pointer]:
+            - text: Start from a template
+            - img [ref=e627]
+          - generic [ref=e629]:
+            - button "Blank board" [ref=e630] [cursor=pointer]:
+              - img [ref=e633]
+              - generic [ref=e634]: Blank board
+            - button "Business review" [ref=e635] [cursor=pointer]:
+              - generic [ref=e649]: Business review
+            - button "Retrospective" [ref=e650] [cursor=pointer]:
+              - generic [ref=e669]: Retrospective
+            - button "Flowchart" [ref=e670] [cursor=pointer]:
+              - img [ref=e672]
+              - generic [ref=e676]: Flowchart
+            - button "Kanban" [ref=e677] [cursor=pointer]:
+              - generic [ref=e696]: Kanban
+            - button "Roadmap planning" [ref=e697] [cursor=pointer]:
+              - generic [ref=e712]: Roadmap planning
+            - button "Mind map" [ref=e713] [cursor=pointer]:
+              - img [ref=e715]
+              - generic [ref=e723]: Mind map
+            - button "Brainstorm" [ref=e724] [cursor=pointer]:
+              - generic [ref=e733]: Brainstorm
+        - generic [ref=e734]:
+          - generic [ref=e735]:
+            - heading "Boards in this team" [level=2] [ref=e736]
+            - button "Create new" [ref=e737] [cursor=pointer]:
+              - img [ref=e738]
+              - text: Create new
+          - generic [ref=e739]:
+            - generic [ref=e740]: Filter by
+            - button "Owned by anyone" [ref=e742] [cursor=pointer]:
+              - generic [ref=e743]: Owned by anyone
+              - img [ref=e744]
+            - generic [ref=e746]: Sort by
+            - button "Last opened" [ref=e748] [cursor=pointer]:
+              - generic [ref=e749]: Last opened
+              - img [ref=e750]
+            - generic [ref=e752]:
+              - button "Grid view" [ref=e753] [cursor=pointer]:
+                - img [ref=e754]
+              - button "List view" [pressed] [ref=e759] [cursor=pointer]:
+                - img [ref=e760]
+          - generic [ref=e764]:
+            - paragraph [ref=e765]: No boards yet
+            - paragraph [ref=e766]: Start from a template above, or create an empty board and share its link — anyone signed in can work on it with you.
+            - button "Create a board" [ref=e767] [cursor=pointer]

@@ -59,6 +59,25 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
+/**
+ * Black or white, whichever reads on `hex`. Peer colours are picked for being
+ * distinct from one another rather than for carrying white text, and the brand
+ * yellow carries none at all, so the label works it out from the fill.
+ */
+export function onColor(hex: string): string {
+  const h = hex.replace('#', '')
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+  const lin = (v: number) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const l =
+    0.2126 * lin(parseInt(full.slice(0, 2), 16)) +
+    0.7152 * lin(parseInt(full.slice(2, 4), 16)) +
+    0.0722 * lin(parseInt(full.slice(4, 6), 16))
+  return l > 0.42 ? '#1f2430' : '#ffffff'
+}
+
 /** Colour name -> hex, for AI commands like "make it blue". */
 export const COLOR_WORDS: Record<string, string> = {
   black: '#1e1e1e',

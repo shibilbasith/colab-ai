@@ -1,0 +1,116 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]: Stroke
+    - generic [ref=e7]:
+      - button "#1e1e1e" [ref=e8] [cursor=pointer]
+      - button "#e03131" [ref=e9] [cursor=pointer]
+      - button "#2f9e44" [ref=e10] [cursor=pointer]
+      - button "#1971c2" [ref=e11] [cursor=pointer]
+      - button "#f08c00" [ref=e12] [cursor=pointer]
+  - generic [ref=e13]:
+    - generic [ref=e14]: Fill
+    - generic [ref=e16]:
+      - button "No fill" [ref=e17] [cursor=pointer]
+      - button "#ffc9c9" [ref=e18] [cursor=pointer]
+      - button "#b2f2bb" [ref=e19] [cursor=pointer]
+      - button "#a5d8ff" [ref=e20] [cursor=pointer]
+      - button "#ffec99" [ref=e21] [cursor=pointer]
+  - generic [ref=e22]:
+    - generic [ref=e23]: Width
+    - generic [ref=e25]:
+      - button "Thin" [ref=e26] [cursor=pointer]:
+        - img [ref=e27]
+      - button "Medium" [ref=e28] [cursor=pointer]:
+        - img [ref=e29]
+      - button "Bold" [ref=e30] [cursor=pointer]:
+        - img [ref=e31]
+  - generic [ref=e32]:
+    - generic [ref=e33]: Style
+    - generic [ref=e35]:
+      - button "Solid" [ref=e36] [cursor=pointer]:
+        - img [ref=e37]
+      - button "Dashed" [ref=e38] [cursor=pointer]:
+        - img [ref=e39]
+      - button "Dotted" [ref=e40] [cursor=pointer]:
+        - img [ref=e41]
+  - generic [ref=e42]:
+    - generic [ref=e43]: Sketch
+    - generic [ref=e45]:
+      - button "Clean" [ref=e46] [cursor=pointer]:
+        - img [ref=e47]
+      - button "Hand-drawn" [ref=e48] [cursor=pointer]:
+        - img [ref=e49]
+      - button "Loose" [ref=e51] [cursor=pointer]:
+        - img [ref=e52]
+  - generic [ref=e54]:
+    - generic [ref=e55]: Edges
+    - generic [ref=e57]:
+      - button "Sharp" [ref=e58] [cursor=pointer]:
+        - img [ref=e59]
+      - button "Round" [ref=e61] [cursor=pointer]:
+        - img [ref=e62]
+  - generic [ref=e64]:
+    - generic [ref=e65]: Path
+    - generic [ref=e67]:
+      - button "Straight" [ref=e68] [cursor=pointer]:
+        - img [ref=e69]
+      - button "Curved" [ref=e72] [cursor=pointer]:
+        - img [ref=e73]
+      - button "Elbow — auto-routed right angles" [ref=e76] [cursor=pointer]:
+        - img [ref=e77]
+  - generic [ref=e80]:
+    - generic [ref=e81]: Ends
+    - generic [ref=e83]:
+      - generic [ref=e84]:
+        - button "None" [ref=e85] [cursor=pointer]:
+          - img [ref=e87]
+        - button "Arrow" [ref=e88] [cursor=pointer]:
+          - img [ref=e90]
+        - button "Triangle" [ref=e92] [cursor=pointer]:
+          - img [ref=e94]
+        - button "Dot" [ref=e96] [cursor=pointer]:
+          - img [ref=e98]
+      - generic [ref=e100]:
+        - button "None" [ref=e101] [cursor=pointer]:
+          - img [ref=e102]
+        - button "Arrow" [ref=e103] [cursor=pointer]:
+          - img [ref=e104]
+        - button "Triangle" [ref=e106] [cursor=pointer]:
+          - img [ref=e107]
+        - button "Dot" [ref=e109] [cursor=pointer]:
+          - img [ref=e110]
+  - generic [ref=e112]:
+    - generic [ref=e113]: Opacity
+    - generic [ref=e115]:
+      - slider [ref=e116] [cursor=pointer]: "100"
+      - generic [ref=e117]: "100"
+  - generic [ref=e118]:
+    - button "Send to back" [ref=e119] [cursor=pointer]:
+      - img [ref=e120]
+    - button "Send backward — [" [ref=e123] [cursor=pointer]:
+      - img [ref=e124]
+    - button "Bring forward — ]" [ref=e127] [cursor=pointer]:
+      - img [ref=e128]
+    - button "Bring to front" [ref=e131] [cursor=pointer]:
+      - img [ref=e132]
+    - button "Duplicate — ⌘D" [ref=e136] [cursor=pointer]:
+      - img [ref=e137]
+    - button "Group — ⌘G" [ref=e140] [cursor=pointer]:
+      - img [ref=e141]
+    - button "Ungroup — ⌘⇧G" [ref=e145] [cursor=pointer]:
+      - img [ref=e146]
+    - button "Delete — Del" [ref=e150] [cursor=pointer]:
+      - img [ref=e151]
+  - generic [ref=e154]:
+    - button "Align left" [ref=e155] [cursor=pointer]:
+      - img [ref=e156]
+    - button "Centre horizontally" [ref=e159] [cursor=pointer]:
+      - img [ref=e160]
+    - button "Align right" [ref=e163] [cursor=pointer]:
+      - img [ref=e164]
+    - button "Align top" [ref=e167] [cursor=pointer]:
+      - img [ref=e168]
+    - button "Centre vertically" [ref=e171] [cursor=pointer]:
+      - img [ref=e172]
+    - button "Align bottom" [ref=e175] [cursor=pointer]:
+      - img [ref=e176]

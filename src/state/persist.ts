@@ -7,7 +7,8 @@
  * there is more than one of them.
  * ------------------------------------------------------------------ */
 
-import type { CanvasElement, CommentThread } from '../types'
+import type { CanvasElement, CommentThread, DocBlock } from '../types'
+import { useDoc } from './doc'
 import { useStore } from './store'
 
 const key = (boardId: string) => `colab-ai:board:${boardId}`
@@ -15,6 +16,8 @@ const key = (boardId: string) => `colab-ai:board:${boardId}`
 export interface Snapshot {
   elements: CanvasElement[]
   comments: CommentThread[]
+  /** Absent in snapshots written before the document existed. */
+  docBlocks?: DocBlock[]
   boardName: string
   savedAt: number
 }
@@ -41,24 +44,33 @@ export function startPersistence(boardId: string) {
 
   const write = () => {
     const { elements, comments, boardName } = useStore.getState()
+    const docBlocks = useDoc.getState().blocks
     try {
       localStorage.setItem(
         key(boardId),
-        JSON.stringify({ elements, comments, boardName, savedAt: Date.now() } satisfies Snapshot),
+        JSON.stringify({ elements, comments, docBlocks, boardName, savedAt: Date.now() } satisfies Snapshot),
       )
     } catch {
       /* quota exceeded — the server still has it, which is what matters now */
     }
   }
 
-  const unsubscribe = useStore.subscribe((state, prev) => {
-    if (state.elements === prev.elements && state.comments === prev.comments) return
+  const schedule = () => {
     window.clearTimeout(timer)
     timer = window.setTimeout(write, 400)
+  }
+
+  const unsubscribe = useStore.subscribe((state, prev) => {
+    if (state.elements === prev.elements && state.comments === prev.comments) return
+    schedule()
+  })
+  const unsubscribeDoc = useDoc.subscribe((state, prev) => {
+    if (state.blocks !== prev.blocks) schedule()
   })
 
   return () => {
     window.clearTimeout(timer)
     unsubscribe()
+    unsubscribeDoc()
   }
 }

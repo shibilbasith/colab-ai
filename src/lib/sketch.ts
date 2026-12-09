@@ -202,6 +202,66 @@ export function hatch(x: number, y: number, w: number, h: number, gap = 9, o: Sk
   return out
 }
 
+/** One pass across a line of text, tilted a hair, for a todo that is done. */
+export const strike = (x: number, y: number, w: number, o?: SketchOptions) =>
+  sketch([[x, y + 1], [x + w * 0.55, y - 0.5], [x + w, y + 1.5]], { passes: 1, roughness: 1.2, ...o })
+
+/* ------------------------------- connectors ----------------------------- */
+
+/**
+ * The points of an orthogonal connector that leaves `from` downward, runs
+ * along `gutterX` (the gutter) and enters `to` from the left, keeping the
+ * board's elbow clearance (22) off each end. Feed the result to `arrow()`.
+ */
+export function elbow(from: Pt, to: Pt, o: { clearance?: number; gutterX: number }): Pt[] {
+  const c = o.clearance ?? 22
+  return [from, [from[0], from[1] + c], [o.gutterX, from[1] + c], [o.gutterX, to[1]], [to[0] - c, to[1]], to]
+}
+
+/**
+ * Round every interior corner of a polyline with three points on a quarter
+ * arc of radius `r` — the product's rounded elbows. The radius is clamped to
+ * half of the shorter adjacent segment so two corners on one short run never
+ * cross, and a point on a straight run is left where it is.
+ *
+ * Bending before sketching matters for a different reason too: a straight
+ * run of 500px or more saturates the wander in `pass()`, which is what keeps
+ * a long connector steady instead of drunk.
+ */
+export function bend(pts: Pt[], r = 14): Pt[] {
+  if (pts.length < 3) return pts
+  const out: Pt[] = [pts[0]]
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i]
+    const [ax, ay] = pts[i - 1]
+    const [bx, by] = pts[i + 1]
+    const la = Math.hypot(ax - px, ay - py)
+    const lb = Math.hypot(bx - px, by - py)
+    const cross = (ax - px) * (by - py) - (ay - py) * (bx - px)
+    if (la === 0 || lb === 0 || Math.abs(cross) < 1e-6) {
+      out.push(pts[i])
+      continue
+    }
+    const k = Math.min(r, la / 2, lb / 2)
+    const ua: Pt = [(ax - px) / la, (ay - py) / la]
+    const ub: Pt = [(bx - px) / lb, (by - py) / lb]
+    // Tangent points sit `k` back along each segment; the arc's midpoint sits
+    // on the bisector, short of the centre by one radius. For the right angles
+    // an elbow makes, the radius is exactly `k`.
+    const half = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1]))) / 2
+    const radius = k * Math.tan(half)
+    const mid = radius / Math.sin(half) - radius
+    const bl = Math.hypot(ua[0] + ub[0], ua[1] + ub[1])
+    out.push(
+      [px + ua[0] * k, py + ua[1] * k],
+      [px + ((ua[0] + ub[0]) / bl) * mid, py + ((ua[1] + ub[1]) / bl) * mid],
+      [px + ub[0] * k, py + ub[1] * k],
+    )
+  }
+  out.push(pts[pts.length - 1])
+  return out
+}
+
 /* ------------------------------ pressure ink ---------------------------- */
 
 /**

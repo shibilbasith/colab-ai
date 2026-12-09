@@ -8,6 +8,8 @@
  * start-up rather than either side holding a second copy of the state.
  * ------------------------------------------------------------------ */
 
+import type { Role } from '@prisma/client'
+
 export interface OnlineUser {
   userId: string
   name: string
@@ -20,6 +22,8 @@ interface Bridge {
   online: (boardIds: string[]) => Map<string, OnlineUser[]>
   /** Drop everyone from a board and forget it, without saving it back. */
   close: (boardId: string) => void
+  /** Re-stamp a person's role on their open sockets; null puts them off the board. */
+  setRole: (boardId: string, userId: string, role: Role | null) => void
 }
 
 let bridge: Bridge | null = null
@@ -38,3 +42,11 @@ export const onlineOn = (boardIds: string[]): Map<string, OnlineUser[]> =>
  * connected would sit on a document nothing is behind.
  */
 export const closeBoardRoom = (boardId: string) => bridge?.close(boardId)
+
+/**
+ * A role changed (or a member was removed) while they may be on the board.
+ * The sync server fixes a role at connect time, so without this the change
+ * would only land on their next reconnect.
+ */
+export const setLiveRole = (boardId: string, userId: string, role: Role | null) =>
+  bridge?.setRole(boardId, userId, role)

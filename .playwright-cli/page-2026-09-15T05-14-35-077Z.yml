@@ -1,0 +1,70 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic: Drop the sheet in here →
+    - img
+  - button "Menu" [ref=e8]:
+    - img [ref=e9]
+  - generic [ref=e10]:
+    - button "Select V" [ref=e11]:
+      - img [ref=e12]
+      - tooltip "Select V":
+        - text: Select
+        - generic: V
+    - button "Hand — pan the canvas H" [ref=e14]:
+      - img [ref=e15]
+      - tooltip "Hand — pan the canvas H":
+        - text: Hand — pan the canvas
+        - generic: H
+    - button "Shapes — Rectangle R" [ref=e22]:
+      - img [ref=e23]
+      - tooltip "Shapes — Rectangle R":
+        - text: Shapes — Rectangle
+        - generic: R
+    - button "Arrow — straight A" [ref=e26]:
+      - img [ref=e27]
+      - tooltip "Arrow — straight A":
+        - text: Arrow — straight
+        - generic: A
+    - button "Draw P" [ref=e30]:
+      - img [ref=e31]
+      - tooltip "Draw P":
+        - text: Draw
+        - generic: P
+    - button "Text T" [ref=e34]:
+      - img [ref=e35]
+      - tooltip "Text T":
+        - text: Text
+        - generic: T
+    - button "Sticky note N" [ref=e37]:
+      - img [ref=e38]
+      - tooltip "Sticky note N":
+        - text: Sticky note
+        - generic: "N"
+    - button "Emoji M" [ref=e42]:
+      - img [ref=e43]
+      - tooltip "Emoji M":
+        - text: Emoji
+        - generic: M
+    - button "Analytics block B" [ref=e47]:
+      - img [ref=e48]
+      - tooltip "Analytics block B":
+        - text: Analytics block
+        - generic: B
+    - button "Comment C" [ref=e50]:
+      - img [ref=e51]
+      - tooltip "Comment C":
+        - text: Comment
+        - generic: C
+    - button "More tools" [ref=e54]:
+      - img [ref=e55]
+      - tooltip "More tools"
+    - button "Ask AI Ask AI ⌘/" [ref=e60]:
+      - img [ref=e61]
+      - text: Ask AI
+      - tooltip "Ask AI ⌘/":
+        - text: Ask AI
+        - generic: ⌘/

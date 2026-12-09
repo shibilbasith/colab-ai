@@ -1,0 +1,1 @@
+[     192ms] [WARNING] WebSocket connection to 'ws://localhost:5173/colab-sync?board=cmu6jpn310002gcr4nzuy72ho' failed: WebSocket is closed before the connection is established. @ http://localhost:5173/src/state/collab.ts?t=1789710729579:318

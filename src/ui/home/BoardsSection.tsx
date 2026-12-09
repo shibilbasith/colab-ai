@@ -11,16 +11,20 @@ import { relativeTime } from '../../lib/format'
 import {
   IconBoard,
   IconDots,
+  IconFolder,
   IconLink,
   IconPlus,
   IconRename,
   IconStar,
   IconStarSolid,
   IconTrash,
+  IconUsers,
 } from '../Icons'
+import { useTeams, type TeamSummary } from '../../state/teams'
 import { AvatarStack } from './Avatar'
 import { MenuItem, MenuPanel, Select, useDismiss } from './Menu'
-import { dayLabel, type BoardSummary } from './types'
+import { HIT_LABEL } from '../../lib/searchtext'
+import { dayLabel, type BoardMatch, type BoardSummary } from './types'
 
 export type Owner = 'anyone' | 'me' | 'others'
 export type Sort = 'opened' | 'modified' | 'name'
@@ -40,6 +44,8 @@ const SORTS: { value: Sort; label: string }[] = [
 
 export interface RowProps {
   boards: BoardSummary[]
+  /** Set while searching: where each board matched, to show under its name. */
+  matches?: Map<string, BoardMatch> | null
   starred: string[]
   openedAt: Record<string, number>
   onOpen: (board: BoardSummary) => void
@@ -47,6 +53,7 @@ export interface RowProps {
   onRename: (board: BoardSummary) => void
   onCopyLink: (board: BoardSummary) => void
   onDelete: (board: BoardSummary) => void
+  onMove: (board: BoardSummary, patch: { folderId?: string | null; teamId?: string | null }) => void
 }
 
 export function BoardsSection({
@@ -118,7 +125,7 @@ export function BoardsSection({
 
 /* -------------------------------- list --------------------------------- */
 
-function BoardTable({ boards, starred, openedAt, onOpen, ...actions }: RowProps) {
+function BoardTable({ boards, starred, openedAt, onOpen, matches, ...actions }: RowProps) {
   return (
     <div className="mt-4">
       <div className="grid grid-cols-[minmax(0,1fr)_140px_130px_150px_72px] items-center gap-3 border-b border-[var(--color-line)] px-3 pb-2.5 text-[11.5px] font-medium text-[var(--color-ink-400)]">
@@ -140,16 +147,20 @@ function BoardTable({ boards, starred, openedAt, onOpen, ...actions }: RowProps)
               className="grid cursor-pointer grid-cols-[minmax(0,1fr)_140px_130px_150px_72px] items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-[var(--color-surface)]"
             >
               <span className="flex min-w-0 items-center gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--color-brand-50)] text-[var(--color-brand-500)]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--color-brand-50)] text-[var(--color-brand-text)]">
                   <IconBoard size={18} />
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-[13.5px] font-semibold text-[var(--color-ink-900)]">
                     {board.name}
                   </span>
-                  <span className="block truncate text-[11.5px] text-[var(--color-ink-400)]">
-                    Modified by {board.owner.name}, {dayLabel(new Date(board.updatedAt).getTime())}
-                  </span>
+                  {matches?.get(board.id)?.hits.length ? (
+                    <MatchLine match={matches.get(board.id)!} />
+                  ) : (
+                    <span className="block truncate text-[11.5px] text-[var(--color-ink-400)]">
+                      Modified by {board.owner.name}, {dayLabel(new Date(board.updatedAt).getTime())}
+                    </span>
+                  )}
                 </span>
               </span>
 
@@ -183,7 +194,7 @@ function BoardTable({ boards, starred, openedAt, onOpen, ...actions }: RowProps)
 
 /* -------------------------------- grid --------------------------------- */
 
-function BoardCards({ boards, starred, openedAt, onOpen, ...actions }: RowProps) {
+function BoardCards({ boards, starred, openedAt, onOpen, matches, ...actions }: RowProps) {
   return (
     <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {boards.map((board) => (
@@ -201,7 +212,7 @@ function BoardCards({ boards, starred, openedAt, onOpen, ...actions }: RowProps)
                 <StarButton starred={starred.includes(board.id)} onClick={() => actions.onStar(board)} />
               </span>
               {starred.includes(board.id) && (
-                <span className="absolute top-2 right-2 text-[var(--color-brand-500)] group-hover:opacity-0">
+                <span className="absolute top-2 right-2 text-[var(--color-brand-text)] group-hover:opacity-0">
                   <IconStarSolid size={16} />
                 </span>
               )}
@@ -212,10 +223,14 @@ function BoardCards({ boards, starred, openedAt, onOpen, ...actions }: RowProps)
                 <span className="block truncate text-[13.5px] font-semibold text-[var(--color-ink-900)]">
                   {board.name}
                 </span>
-                <span className="block truncate text-[11.5px] text-[var(--color-ink-400)]">
-                  {board.role === 'owner' ? 'You' : board.owner.name} ·{' '}
-                  {relativeTime(new Date(board.updatedAt).getTime())}
-                </span>
+                {matches?.get(board.id)?.hits.length ? (
+                  <MatchLine match={matches.get(board.id)!} />
+                ) : (
+                  <span className="block truncate text-[11.5px] text-[var(--color-ink-400)]">
+                    {board.role === 'owner' ? 'You' : board.owner.name} ·{' '}
+                    {relativeTime(new Date(board.updatedAt).getTime())}
+                  </span>
+                )}
                 <span className="mt-2 flex h-[26px] items-center">
                   {board.online.length > 0 ? (
                     <AvatarStack people={board.online} size={24} />
@@ -249,11 +264,31 @@ function StarButton({ starred, onClick }: { starred: boolean; onClick: () => voi
       aria-label={starred ? 'Remove star' : 'Star this board'}
       aria-pressed={starred}
       className={`grid h-7 w-7 place-items-center rounded-lg transition hover:bg-[var(--color-shell)] ${
-        starred ? 'text-[var(--color-brand-500)]' : 'text-[var(--color-ink-400)]'
+        starred ? 'text-[var(--color-brand-text)]' : 'text-[var(--color-ink-400)]'
       }`}
     >
       {starred ? <IconStarSolid size={16} /> : <IconStar size={16} />}
     </button>
+  )
+}
+
+/**
+ * The first match inside a board, with the matched words marked, and how
+ * many more there are. Opening the board goes to this one.
+ */
+function MatchLine({ match }: { match: BoardMatch }) {
+  const hit = match.hits[0]
+  const more = match.total - 1
+  return (
+    <span className="block truncate text-[11.5px] text-[var(--color-ink-500)]" title={hit.snippet}>
+      <span className="font-medium text-[var(--color-ink-400)]">{HIT_LABEL[hit.kind]}: </span>
+      {hit.snippet.slice(0, hit.start)}
+      <mark className="rounded-[3px] bg-[var(--color-brand-100)] px-[1px] text-[var(--color-ink-900)]">
+        {hit.snippet.slice(hit.start, hit.end)}
+      </mark>
+      {hit.snippet.slice(hit.end)}
+      {more > 0 && <span className="text-[var(--color-ink-400)]"> · {more} more</span>}
+    </span>
   )
 }
 
@@ -263,14 +298,18 @@ function RowMenu({
   onRename,
   onCopyLink,
   onDelete,
+  onMove,
 }: {
   board: BoardSummary
   onStar: (board: BoardSummary) => void
   onRename: (board: BoardSummary) => void
   onCopyLink: (board: BoardSummary) => void
   onDelete: (board: BoardSummary) => void
+  onMove: (board: BoardSummary, patch: { folderId?: string | null; teamId?: string | null }) => void
 }) {
   const [open, setOpen] = useState(false)
+  const teams = useTeams((s) => s.teams)
+  const team = board.teamId ? teams?.find((t) => t.id === board.teamId) : undefined
   const ref = useDismiss(open, () => setOpen(false))
   const canRename = board.role === 'owner' || board.role === 'editor'
   // Deleting takes the board away from everyone on it, so only its owner may.
@@ -289,7 +328,7 @@ function RowMenu({
       </button>
 
       {open && (
-        <MenuPanel align="right" width={196}>
+        <MenuPanel align="right" width={212} className="thin-scroll max-h-[60vh] overflow-y-auto">
           <MenuItem
             icon={<IconStar size={15} />}
             onClick={() => {
@@ -319,6 +358,10 @@ function RowMenu({
               Rename
             </MenuItem>
           )}
+          <MoveItems board={board} team={team} teams={teams ?? []} onMove={(patch) => {
+            onMove(board, patch)
+            setOpen(false)
+          }} />
           {canDelete && (
             <>
               <div className="my-1.5 h-px bg-[var(--color-line)]" />
@@ -340,6 +383,56 @@ function RowMenu({
   )
 }
 
+/**
+ * Where a board can go from here. Anyone who can edit a team board files it
+ * in a folder; only a board's owner moves it into a team or back out — the
+ * same rules the server enforces.
+ */
+function MoveItems({
+  board,
+  team,
+  teams,
+  onMove,
+}: {
+  board: BoardSummary
+  team: TeamSummary | undefined
+  teams: TeamSummary[]
+  onMove: (patch: { folderId?: string | null; teamId?: string | null }) => void
+}) {
+  const editor = board.role === 'owner' || board.role === 'editor'
+  const folders = team && editor ? team.folders.filter((f) => f.id !== board.folderId) : []
+  const intoTeams = board.role === 'owner' && !board.teamId ? teams : []
+  const outOfTeam = board.role === 'owner' && !!board.teamId
+  if (!folders.length && !(team && board.folderId && editor) && !intoTeams.length && !outOfTeam) return null
+
+  return (
+    <>
+      <div className="my-1.5 h-px bg-[var(--color-line)]" />
+      <p className="menu-label px-2 pb-1">Move to</p>
+      {folders.map((f) => (
+        <MenuItem key={f.id} icon={<IconFolder size={15} />} onClick={() => onMove({ folderId: f.id })}>
+          {f.name}
+        </MenuItem>
+      ))}
+      {team && board.folderId && editor && (
+        <MenuItem icon={<IconFolder size={15} />} onClick={() => onMove({ folderId: null })}>
+          Out of the folder
+        </MenuItem>
+      )}
+      {intoTeams.map((t) => (
+        <MenuItem key={t.id} icon={<IconUsers size={15} />} onClick={() => onMove({ teamId: t.id })}>
+          {t.name}
+        </MenuItem>
+      ))}
+      {outOfTeam && (
+        <MenuItem icon={<IconUsers size={15} />} onClick={() => onMove({ teamId: null })}>
+          My personal boards
+        </MenuItem>
+      )}
+    </>
+  )
+}
+
 function LayoutButton({
   active,
   onClick,
@@ -357,7 +450,7 @@ function LayoutButton({
       aria-label={label}
       aria-pressed={active}
       data-active={active}
-      className="grid h-7 w-7 place-items-center rounded-md text-[var(--color-ink-400)] transition hover:text-[var(--color-ink-900)] data-[active=true]:bg-[var(--color-brand-50)] data-[active=true]:text-[var(--color-brand-600)]"
+      className="grid h-7 w-7 place-items-center rounded-md text-[var(--color-ink-400)] transition hover:text-[var(--color-ink-900)] data-[active=true]:bg-[var(--color-brand-50)] data-[active=true]:text-[var(--color-brand-text)]"
     >
       {children}
     </button>
@@ -378,7 +471,7 @@ function Empty({ filtered, onCreate }: { filtered: boolean; onCreate: () => void
       {!filtered && (
         <button
           onClick={onCreate}
-          className="mt-5 rounded-xl bg-[var(--color-brand-500)] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[var(--color-brand-600)]"
+          className="mt-5 rounded-xl bg-[var(--color-brand-500)] px-4 py-2 text-[13px] font-semibold text-[var(--color-on-brand)] transition hover:bg-[var(--color-brand-600)]"
         >
           Create a board
         </button>

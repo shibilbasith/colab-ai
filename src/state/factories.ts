@@ -1,9 +1,11 @@
 import { ACCENTS, STICKY_COLORS } from '../lib/colors'
 import { hashSeed, uid } from '../lib/id'
+import { tableHeight } from '../lib/table'
 import type {
   BlockElement,
   CanvasElement,
   ChartElement,
+  EmojiElement,
   FrameElement,
   ImageElement,
   InsightElement,
@@ -188,9 +190,15 @@ export function makeChart(
     h: 320,
     title: 'Chart',
     chart: 'bar',
-    labels: [],
-    series: [],
+    // A blank chart is a blank rectangle — nothing to grab, nothing to edit
+    // against. New charts arrive with a row of readings to overwrite.
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    series: [{ name: 'Series 1', data: [12, 19, 9, 24, 17] }],
+    xTitle: '',
+    yTitle: '',
     accent: ACCENTS.indigo,
+    sketch: true,
+    roughness: 1,
     ...data,
   }
 }
@@ -201,7 +209,7 @@ export function makeTable(
   author: string,
   data: Partial<TableElement> = {},
 ): TableElement {
-  return {
+  const el: TableElement = {
     id: uid('table'),
     family: 'block',
     kind: 'table',
@@ -211,11 +219,22 @@ export function makeTable(
     w: 480,
     h: 280,
     title: 'Table',
-    columns: [],
-    rows: [],
+    // A blank table still has to be a table: three columns and three rows is
+    // the smallest thing someone can start typing into.
+    columns: ['Column A', 'Column B', 'Column C'],
+    rows: [
+      ['', '', ''],
+      ['', '', ''],
+      ['', '', ''],
+    ],
     numeric: [],
+    sketch: true,
+    roughness: 1,
     ...data,
   }
+  // Tables do not scroll, so one arrives tall enough to show what it holds.
+  if (data.h == null) el.h = tableHeight(el.rows.length)
+  return el
 }
 
 export function makeInsight(
@@ -263,6 +282,29 @@ export function makeImage(
   }
 }
 
+/** Default footprint for a dropped emoji — big enough to read at 50% zoom. */
+export const EMOJI_SIZE = 88
+
+export function makeEmoji(
+  x: number,
+  y: number,
+  author: string,
+  emoji: string,
+  size = EMOJI_SIZE,
+): EmojiElement {
+  return {
+    id: uid('emoji'),
+    family: 'block',
+    kind: 'emoji',
+    ...base(author),
+    x,
+    y,
+    w: size,
+    h: size,
+    emoji,
+  }
+}
+
 export function makeFrame(
   x: number,
   y: number,
@@ -304,6 +346,8 @@ export function minSize(el: CanvasElement): { w: number; h: number } {
       return { w: 220, h: 140 }
     case 'revenue':
       return { w: 260, h: 180 }
+    case 'emoji':
+      return { w: 24, h: 24 }
     default:
       return { w: 60, h: 60 }
   }

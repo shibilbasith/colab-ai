@@ -71,12 +71,12 @@ export function MenuItem({
       className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-[7px] text-left text-[12.5px] font-medium transition ${
         danger
           ? 'text-rose-500 hover:bg-rose-500/10'
-          : 'text-[var(--color-ink-700)] hover:bg-[var(--color-brand-50)] hover:text-[var(--color-brand-600)]'
+          : 'text-[var(--color-ink-700)] hover:bg-[var(--color-brand-50)] hover:text-[var(--color-brand-text)]'
       }`}
     >
       {icon && <span className="shrink-0 opacity-80">{icon}</span>}
       <span className="flex-1 truncate">{children}</span>
-      {selected && <IconCheck size={14} className="shrink-0 text-[var(--color-brand-500)]" />}
+      {selected && <IconCheck size={14} className="shrink-0 text-[var(--color-brand-text)]" />}
     </button>
   )
 }

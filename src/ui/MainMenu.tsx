@@ -4,7 +4,7 @@ import { buildSeedBoard } from '../state/seed'
 import { useStore } from '../state/store'
 import type { CanvasPattern } from '../lib/background'
 import type { Theme } from '../lib/theme'
-import { IconDotGrid, IconGrid, IconMenu, IconPlain, IconTrash } from './Icons'
+import { IconDotGrid, IconGrid, IconImage, IconImport, IconMenu, IconPlain, IconTrash } from './Icons'
 
 type Tile<T> = { value: T; label: string; hint: string; icon: React.ReactNode }
 
@@ -61,16 +61,42 @@ export function MainMenu() {
 
       {open && (
         <div className="island island-solid rise absolute top-[46px] left-0 z-40 w-[250px] p-2.5" role="menu">
-          <Caption label="Appearance" shortcut="⌥⇧D" />
-          <Segmented options={THEMES} value={theme} onChange={setTheme} />
-
-          <Caption label="Background" shortcut="'" className="pt-3.5" />
-          <Segmented options={PATTERNS} value={pattern} onChange={setCanvasPattern} />
+          <SettingRow label="Theme" hint="Theme (⌥⇧D)" options={THEMES} value={theme} onChange={setTheme} />
+          <SettingRow
+            label="Background"
+            hint="Background (')"
+            options={PATTERNS}
+            value={pattern}
+            onChange={setCanvasPattern}
+          />
 
           <Divider />
 
           <MenuRow onClick={() => zoomToFit()} icon={<FitIcon />} shortcut="⇧1">
             Zoom to fit
+          </MenuRow>
+
+          {canEdit && (
+            <MenuRow
+              icon={<IconImport size={15} />}
+              onClick={() => {
+                setOpen(false)
+                window.dispatchEvent(new CustomEvent('colab:import-data'))
+              }}
+            >
+              Import a spreadsheet…
+            </MenuRow>
+          )}
+
+          <MenuRow
+            icon={<IconImage size={15} />}
+            shortcut="⌘⇧E"
+            onClick={() => {
+              setOpen(false)
+              window.dispatchEvent(new CustomEvent('colab:export'))
+            }}
+          >
+            Export image…
           </MenuRow>
 
           {canEdit && (
@@ -100,39 +126,37 @@ export function MainMenu() {
 
 /* ------------------------------- pieces -------------------------------- */
 
-function Caption({ label, shortcut, className = '' }: { label: string; shortcut?: string; className?: string }) {
-  return (
-    <div className={`flex items-center justify-between px-0.5 pb-1.5 ${className}`}>
-      <span className="menu-label">{label}</span>
-      {shortcut && <span className="kbd">{shortcut}</span>}
-    </div>
-  )
-}
-
-function Segmented<T extends string>({
+function SettingRow<T extends string>({
+  label,
+  hint,
   options,
   value,
   onChange,
 }: {
+  label: string
+  hint: string
   options: Tile<T>[]
   value: T
   onChange: (value: T) => void
 }) {
   return (
-    <div className="seg-track" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          className="seg-tile"
-          data-active={value === o.value}
-          aria-pressed={value === o.value}
-          title={o.hint}
-          onClick={() => onChange(o.value)}
-        >
-          {o.icon}
-          {o.label}
-        </button>
-      ))}
+    <div className="setting-row" title={hint}>
+      <span className="setting-row-label">{label}</span>
+      <div className="icon-seg" role="group" aria-label={label}>
+        {options.map((o) => (
+          <button
+            key={o.value}
+            className="icon-seg-btn"
+            data-active={value === o.value}
+            aria-pressed={value === o.value}
+            aria-label={o.label}
+            title={`${o.label} — ${o.hint}`}
+            onClick={() => onChange(o.value)}
+          >
+            {o.icon}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -160,7 +184,7 @@ function MenuRow({
       className={`flex w-full items-center gap-2.5 rounded-lg px-1.5 py-[7px] text-[12.5px] font-medium transition ${
         danger
           ? 'text-rose-500 hover:bg-rose-500/10'
-          : 'text-[var(--color-ink-700)] hover:bg-[var(--color-brand-50)] hover:text-[var(--color-brand-600)]'
+          : 'text-[var(--color-ink-700)] hover:bg-[var(--color-brand-50)] hover:text-[var(--color-brand-text)]'
       }`}
     >
       <span className="shrink-0 opacity-80">{icon}</span>

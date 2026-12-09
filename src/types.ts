@@ -10,6 +10,8 @@
  * Array order in the store IS z-order: last element paints on top.
  * ------------------------------------------------------------------ */
 
+import type { DataSource } from './lib/datasource'
+
 export type Tool =
   | 'select'
   | 'hand'
@@ -26,6 +28,7 @@ export type Tool =
   | 'analytics'
   | 'comment'
   | 'image'
+  | 'emoji'
 
 export type ShapeKind = 'draw' | 'rect' | 'ellipse' | 'diamond' | 'line' | 'arrow'
 export type BlockKind =
@@ -38,6 +41,7 @@ export type BlockKind =
   | 'insight'
   | 'image'
   | 'frame'
+  | 'emoji'
 
 export type Point = { x: number; y: number }
 export type Vec2 = [number, number]
@@ -106,7 +110,18 @@ export interface ShapeElement extends BaseElement {
   label?: string
 }
 
-export type ChartKind = 'gauge' | 'donut' | 'bar' | 'line' | 'area' | 'stacked'
+export type ChartKind =
+  | 'gauge'
+  | 'donut'
+  | 'pie'
+  | 'bar'
+  | 'hbar'
+  | 'line'
+  | 'area'
+  | 'stacked'
+  | 'scatter'
+  | 'radar'
+  | 'funnel'
 
 export interface Series {
   name: string
@@ -117,6 +132,12 @@ export interface Series {
 export interface BlockBase extends BaseElement {
   family: 'block'
   kind: BlockKind
+  /**
+   * Drawn by hand rather than ruled — the pen the shape tools use. Analytics
+   * blocks read `undefined` as on, so a board drawn before the pen existed
+   * picks it up; only an explicit `false` puts the ruler back.
+   */
+  sketch?: boolean
 }
 
 export interface StickyElement extends BlockBase {
@@ -163,12 +184,20 @@ export interface ChartElement extends BlockBase {
   title: string
   subtitle?: string
   chart: ChartKind
+  /** The x values — one per point, shared by every series. */
   labels: string[]
   series: Series[]
+  /** Axis names, drawn along the plot edges. */
+  xTitle?: string
+  yTitle?: string
   /** Donut only. */
   centerLabel?: string
   centerValue?: string
   accent: string
+  /** Sloppiness of the pen: 0 clean, 1 hand, 2 loose. Charts only. */
+  roughness?: number
+  /** Where the readings come from, when they are live. See lib/datasource.ts. */
+  source?: DataSource
 }
 
 export interface TableElement extends BlockBase {
@@ -178,6 +207,15 @@ export interface TableElement extends BlockBase {
   rows: (string | number)[][]
   /** Column indices rendered right-aligned with tabular figures. */
   numeric: number[]
+  /**
+   * Column widths as fractions of the table, summing to 1. Absent — or the
+   * wrong length after a column was added — means share the width equally.
+   */
+  widths?: number[]
+  /** Sloppiness of the ruling: 0 clean, 1 hand, 2 loose. Drawn tables only. */
+  roughness?: number
+  /** Where the rows come from, when they are live. See lib/datasource.ts. */
+  source?: DataSource
 }
 
 export interface InsightElement extends BlockBase {
@@ -193,6 +231,12 @@ export interface ImageElement extends BlockBase {
   kind: 'image'
   src: string
   caption?: string
+}
+
+export interface EmojiElement extends BlockBase {
+  kind: 'emoji'
+  /** The glyph itself; it scales to fill the box. */
+  emoji: string
 }
 
 export interface FrameElement extends BlockBase {
@@ -211,11 +255,56 @@ export type BlockElement =
   | InsightElement
   | ImageElement
   | FrameElement
+  | EmojiElement
 
 export type CanvasElement = ShapeElement | BlockElement
 
 export const isShape = (el: CanvasElement): el is ShapeElement => el.family === 'shape'
 export const isBlock = (el: CanvasElement): el is BlockElement => el.family === 'block'
+
+/* ------------------------------ document ----------------------------- */
+
+/**
+ * The written half of a board: an ordered list of blocks, edited side by side
+ * with the canvas. Each block syncs on its own, exactly like an element, so
+ * two people writing different paragraphs never touch each other's work.
+ */
+export type DocBlockType =
+  | 'p'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'bullet'
+  | 'numbered'
+  | 'todo'
+  | 'toggle'
+  | 'quote'
+  | 'callout'
+  | 'code'
+  | 'divider'
+
+export interface DocBlock {
+  id: string
+  type: DocBlockType
+  /**
+   * Inline rich text as a small HTML subset — b, i, u, s, code, a, br. Always
+   * passed through sanitizeInline before it reaches the DOM, since it arrives
+   * from other people.
+   */
+  html: string
+  /** Todo only. */
+  checked?: boolean
+  /** Callout only: the emoji at its start. */
+  icon?: string
+  /**
+   * Nesting, 0-3. The blocks after a toggle (or a list item) that sit
+   * deeper than it are its children.
+   */
+  indent?: number
+  /** Peer id of whoever last touched it. */
+  author: string
+  updatedAt: number
+}
 
 /* --------------------------- collaboration --------------------------- */
 
@@ -234,8 +323,17 @@ export interface Peer {
   cursor: Point | null
   selection: string[]
   tool: Tool
+  /** The document block this peer's caret is in, if they are writing. */
+  docBlock?: string | null
+  /** Caret offset into that block's plain text. */
+  docCaret?: number | null
+  /** The world rectangle their canvas is showing — what following them frames. */
+  view?: ViewRect | null
   lastSeen: number
 }
+
+/** A viewport in world units. */
+export type ViewRect = { x: number; y: number; w: number; h: number }
 
 export interface CommentReply {
   id: string
@@ -243,6 +341,8 @@ export interface CommentReply {
   authorName: string
   body: string
   at: number
+  /** Account ids of the people @mentioned in `body`; each is notified once. */
+  mentions?: string[]
 }
 
 export interface CommentThread {

@@ -1,0 +1,91 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: SA
+      - generic [ref=e7]:
+        - generic [ref=e8]: Sam Search
+        - generic [ref=e9]: find-a-1789715576@test.local
+      - button "New board" [ref=e10] [cursor=pointer]:
+        - img [ref=e11]
+    - generic [ref=e13]:
+      - img
+      - textbox "Search boards and their contents" [ref=e14]:
+        - /placeholder: Search boards and what’s on them
+    - navigation [ref=e15]:
+      - button "Home" [ref=e16] [cursor=pointer]:
+        - img [ref=e18]
+        - generic [ref=e21]: Home
+      - button "Recent" [ref=e22] [cursor=pointer]:
+        - img [ref=e24]
+        - generic [ref=e27]: Recent
+      - button "Starred" [ref=e28] [cursor=pointer]:
+        - img [ref=e30]
+        - generic [ref=e32]: Starred
+      - button "Shared with me" [ref=e33] [cursor=pointer]:
+        - img [ref=e35]
+        - generic [ref=e41]: Shared with me
+    - generic [ref=e42]:
+      - generic [ref=e43]:
+        - paragraph [ref=e44]: Teams
+        - button "New team" [ref=e45] [cursor=pointer]:
+          - img [ref=e46]
+      - navigation
+  - generic [ref=e48]:
+    - banner [ref=e49]:
+      - generic [ref=e51]: colab.ai
+      - generic [ref=e52]:
+        - button "New board" [ref=e53] [cursor=pointer]:
+          - img [ref=e54]
+          - text: New board
+        - button "Account" [ref=e56] [cursor=pointer]:
+          - generic "Sam Search" [ref=e57]: SS
+    - main [ref=e58]:
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - button "Start from a template" [expanded] [ref=e61] [cursor=pointer]:
+            - text: Start from a template
+            - img [ref=e62]
+          - generic [ref=e64]:
+            - button "Blank board" [ref=e65] [cursor=pointer]:
+              - img [ref=e68]
+              - generic [ref=e69]: Blank board
+            - button "Business review" [ref=e70] [cursor=pointer]:
+              - generic [ref=e84]: Business review
+            - button "Retrospective" [ref=e85] [cursor=pointer]:
+              - generic [ref=e104]: Retrospective
+            - button "Flowchart" [ref=e105] [cursor=pointer]:
+              - img [ref=e107]
+              - generic [ref=e111]: Flowchart
+            - button "Kanban" [ref=e112] [cursor=pointer]:
+              - generic [ref=e131]: Kanban
+            - button "Roadmap planning" [ref=e132] [cursor=pointer]:
+              - generic [ref=e147]: Roadmap planning
+            - button "Mind map" [ref=e148] [cursor=pointer]:
+              - img [ref=e150]
+              - generic [ref=e158]: Mind map
+            - button "Brainstorm" [ref=e159] [cursor=pointer]:
+              - generic [ref=e168]: Brainstorm
+        - generic [ref=e169]:
+          - generic [ref=e170]:
+            - heading "All boards" [level=2] [ref=e171]
+            - button "Create new" [ref=e172] [cursor=pointer]:
+              - img [ref=e173]
+              - text: Create new
+          - generic [ref=e174]:
+            - generic [ref=e175]: Filter by
+            - button "Owned by anyone" [ref=e177] [cursor=pointer]:
+              - generic [ref=e178]: Owned by anyone
+              - img [ref=e179]
+            - generic [ref=e181]: Sort by
+            - button "Last opened" [ref=e183] [cursor=pointer]:
+              - generic [ref=e184]: Last opened
+              - img [ref=e185]
+            - generic [ref=e187]:
+              - button "Grid view" [ref=e188] [cursor=pointer]:
+                - img [ref=e189]
+              - button "List view" [pressed] [ref=e194] [cursor=pointer]:
+                - img [ref=e195]
+          - list [ref=e199]:
+            - listitem [ref=e200]
+            - listitem [ref=e201]
+            - listitem [ref=e202]

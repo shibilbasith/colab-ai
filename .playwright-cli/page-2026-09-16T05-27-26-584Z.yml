@@ -1,0 +1,246 @@
+- generic [ref=e768]:
+  - generic [ref=e769]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic: Q1 2024 Revenue Dashboard
+        - generic:
+          - generic:
+            - img
+            - generic:
+              - generic: Revenue Q1 2024
+              - generic: $175,240
+              - generic:
+                - generic: $
+            - generic:
+              - generic:
+                - generic: Jan, 2024
+                - generic: $53,640
+              - generic:
+                - generic: Feb, 2024
+                - generic: $58,120
+              - generic:
+                - generic: Mar, 2024
+                - generic: $63,480
+        - generic:
+          - generic:
+            - img
+            - generic:
+              - generic: Churned MRR Q1 2024
+              - generic: +19.3%
+            - generic: $8,160
+            - generic:
+              - img
+        - generic:
+          - generic:
+            - img
+            - generic:
+              - generic: New MRR Q1 2024
+              - generic: +23.2%
+            - generic: $15,870
+            - generic:
+              - img
+        - generic:
+          - generic:
+            - img
+            - generic:
+              - generic: Expansion MRR Q1 2024
+              - generic: +26.2%
+            - generic: $6,460
+            - generic:
+              - img
+        - generic:
+          - generic:
+            - img
+            - generic:
+              - generic: Revenue Trend Q1 2024
+              - generic: Q1 2024
+            - img [ref=e896]:
+              - generic [ref=e899]: "0"
+              - generic [ref=e902]: 20K
+              - generic [ref=e905]: 40K
+              - generic [ref=e908]: 60K
+              - generic [ref=e911]: 80K
+              - generic [ref=e914]: Jan
+              - generic [ref=e915]: Feb
+              - generic [ref=e916]: Mar
+              - generic [ref=e924]: 63.5K
+        - generic:
+          - generic:
+            - generic:
+              - generic: ✦
+              - generic: Churn Insights Q1 2024
+              - generic: AI
+            - list:
+              - listitem:
+                - generic: Churned MRR impacts overall revenue growth.
+              - listitem:
+                - generic: Monitoring churn helps identify retention issues.
+              - listitem:
+                - generic: Reducing churn can improve net revenue retention.
+    - img
+  - banner:
+    - generic [ref=e771]:
+      - button "Menu" [ref=e773] [cursor=pointer]:
+        - img [ref=e774]
+      - button "All boards" [ref=e775] [cursor=pointer]:
+        - img [ref=e776]
+    - generic:
+      - generic [ref=e779] [cursor=pointer]: Reports
+      - generic: /
+      - button "Untitled" [ref=e780] [cursor=pointer]:
+        - text: Untitled
+        - img [ref=e781]
+    - generic:
+      - generic [ref=e783]:
+        - button "Comments" [ref=e784] [cursor=pointer]:
+          - img [ref=e785]
+        - button "Activity & version history" [ref=e787] [cursor=pointer]:
+          - img [ref=e788]
+      - generic [ref=e792]:
+        - generic "AI Smoke (you) · Owner" [ref=e795]: AS
+        - button "Share" [ref=e797] [cursor=pointer]:
+          - img [ref=e798]
+          - text: Share
+  - generic [ref=e804]:
+    - button "Select V" [ref=e805] [cursor=pointer]:
+      - img [ref=e806]
+      - tooltip "Select V":
+        - text: Select
+        - generic: V
+    - button "Hand — pan the canvas H" [ref=e808] [cursor=pointer]:
+      - img [ref=e809]
+      - tooltip "Hand — pan the canvas H":
+        - text: Hand — pan the canvas
+        - generic: H
+    - button "Shapes — Rectangle R" [ref=e816] [cursor=pointer]:
+      - img [ref=e817]
+      - tooltip "Shapes — Rectangle R":
+        - text: Shapes — Rectangle
+        - generic: R
+    - button "Arrow — straight A" [ref=e820] [cursor=pointer]:
+      - img [ref=e821]
+      - tooltip "Arrow — straight A":
+        - text: Arrow — straight
+        - generic: A
+    - button "Draw P" [ref=e824] [cursor=pointer]:
+      - img [ref=e825]
+      - tooltip "Draw P":
+        - text: Draw
+        - generic: P
+    - button "Text T" [ref=e828] [cursor=pointer]:
+      - img [ref=e829]
+      - tooltip "Text T":
+        - text: Text
+        - generic: T
+    - button "Sticky note N" [ref=e831] [cursor=pointer]:
+      - img [ref=e832]
+      - tooltip "Sticky note N":
+        - text: Sticky note
+        - generic: "N"
+    - button "Emoji M" [ref=e836] [cursor=pointer]:
+      - img [ref=e837]
+      - tooltip "Emoji M":
+        - text: Emoji
+        - generic: M
+    - button "Analytics block B" [ref=e841] [cursor=pointer]:
+      - img [ref=e842]
+      - tooltip "Analytics block B":
+        - text: Analytics block
+        - generic: B
+    - button "Comment C" [ref=e844] [cursor=pointer]:
+      - img [ref=e845]
+      - tooltip "Comment C":
+        - text: Comment
+        - generic: C
+    - button "More tools" [ref=e848] [cursor=pointer]:
+      - img [ref=e849]
+      - tooltip "More tools"
+    - button "Ask AI" [ref=e876] [cursor=pointer]:
+      - img [ref=e855]
+      - text: Ask AI
+  - generic [ref=e925]:
+    - generic [ref=e926]:
+      - generic [ref=e927]: Hand
+      - generic [ref=e928]:
+        - button "Doodle" [ref=e929] [cursor=pointer]
+        - button "Clean" [ref=e930] [cursor=pointer]
+    - generic [ref=e931]:
+      - generic [ref=e932]: Font
+      - generic [ref=e933]:
+        - button "Sans" [ref=e934] [cursor=pointer]
+        - button "Hand" [ref=e935] [cursor=pointer]
+    - generic [ref=e936]:
+      - generic [ref=e937]: Opacity
+      - slider [ref=e938] [cursor=pointer]: "100"
+    - generic [ref=e939]:
+      - generic [ref=e940]: Layers
+      - generic [ref=e941]:
+        - button "Send to back" [ref=e942] [cursor=pointer]:
+          - img [ref=e943]
+        - button "Send backward — [" [ref=e946] [cursor=pointer]:
+          - img [ref=e947]
+        - button "Bring forward — ]" [ref=e950] [cursor=pointer]:
+          - img [ref=e951]
+        - button "Bring to front" [ref=e954] [cursor=pointer]:
+          - img [ref=e955]
+    - generic [ref=e958]:
+      - generic [ref=e959]: Align
+      - generic [ref=e960]:
+        - button "Align left" [ref=e961] [cursor=pointer]:
+          - img [ref=e962]
+        - button "Centre horizontally" [ref=e965] [cursor=pointer]:
+          - img [ref=e966]
+        - button "Align right" [ref=e969] [cursor=pointer]:
+          - img [ref=e970]
+        - button "Align top" [ref=e973] [cursor=pointer]:
+          - img [ref=e974]
+        - button "Centre vertically" [ref=e977] [cursor=pointer]:
+          - img [ref=e978]
+        - button "Align bottom" [ref=e981] [cursor=pointer]:
+          - img [ref=e982]
+    - generic [ref=e985]:
+      - generic [ref=e986]: Actions
+      - generic [ref=e987]:
+        - button "Duplicate — ⌘D" [ref=e988] [cursor=pointer]:
+          - img [ref=e989]
+        - button "Group — ⌘G" [ref=e992] [cursor=pointer]:
+          - img [ref=e993]
+        - button "Ungroup — ⌘⇧G" [ref=e997] [cursor=pointer]:
+          - img [ref=e998]
+        - button "Delete — Del" [ref=e1002] [cursor=pointer]:
+          - img [ref=e1003]
+  - generic:
+    - generic [ref=e857]:
+      - button "Zoom out — ⌘−" [ref=e858] [cursor=pointer]:
+        - img [ref=e859]
+      - button "40%" [ref=e1006] [cursor=pointer]
+      - button "Zoom in — ⌘+" [ref=e861] [cursor=pointer]:
+        - img [ref=e862]
+    - generic [ref=e863]:
+      - button "Undo — ⌘Z" [ref=e864] [cursor=pointer]:
+        - img [ref=e865]
+      - button "Redo — ⌘⇧Z" [disabled] [ref=e868]:
+        - img [ref=e869]
+    - generic [ref=e872]:
+      - button "Hide the grid backdrop — '" [ref=e873] [cursor=pointer]:
+        - img [ref=e874]
+      - button "Fit" [ref=e875] [cursor=pointer]
+  - generic:
+    - generic [ref=e1007]:
+      - img [ref=e1009]
+      - paragraph [ref=e1011]: I created a Q1 2024 revenue dashboard with headline revenue, supporting KPIs including churn, a revenue trend chart, and an insight about churn.
+      - button "Show me" [ref=e1012] [cursor=pointer]
+      - generic [ref=e1013]: OpenAI
+    - generic [ref=e886]:
+      - button "Warehouse" [ref=e888] [cursor=pointer]:
+        - img [ref=e889]
+        - text: Warehouse
+        - img [ref=e890]
+      - textbox "E.g. \"Show a report of our MRR\"" [ref=e892]
+      - button "Send — ⌘/ focuses this box" [disabled] [ref=e893]:
+        - img [ref=e894]
+  - generic [ref=e1014]:
+    - generic [ref=e1015]: Hold Space to pan · ⌘/ for AI · N for a sticky note
+    - button "Got it" [ref=e1016] [cursor=pointer]

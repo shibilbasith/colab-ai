@@ -171,11 +171,11 @@ browser, and the route requires a session — an open one would be an open
 wallet. Replies are then labelled `CLAUDE`. If the call fails for any reason,
 the command falls back to the built-in parser rather than doing nothing.
 
-Claude is also what the Premium plan sells, so on a deployment that has a key
-the command bar is closed to Free accounts: `⌘/` opens a locked panel offering
-the upgrade instead of a text box, and `POST /api/ai` answers `402` regardless
-of what the browser thinks. A deployment with **no** key locks nothing — there
-is nothing to sell there, and the built-in parser serves everybody as before.
+Claude is also what the Premium plan sells. Free accounts get a taster of ten
+commands a month; once those are spent, `⌘/` opens a locked panel offering the
+upgrade instead of a text box, and `POST /api/ai` answers `402` regardless of
+what the browser thinks. A deployment with **no** key locks nothing — there is
+nothing to sell there, and the built-in parser serves everybody as before.
 
 ---
 
@@ -189,7 +189,7 @@ hits and the promise they were shown cannot drift apart.
 |---|---|---|
 | Boards you own | 5 | unlimited |
 | Collaborators per board | unlimited | unlimited |
-| AI command bar | locked | Claude, 1,000 commands a month |
+| AI command bar | 10 commands a month, to try it | Claude, 1,000 commands a month |
 | Templates, comments, presence, share links | yes | yes |
 
 Boards **shared with you** never count against your own allowance — joining a
@@ -212,7 +212,8 @@ delivery is verified against the raw request body, recorded by event id so a
 Stripe retry cannot be applied twice, and projected onto a local `Subscription`
 row that entitlement is then read from (`server/billing/entitlements.ts`).
 
-A lapsed subscription closes the AI bar and stops new boards. It never touches
+A lapsed subscription drops the AI bar back to Free's ten commands a month and
+stops new boards. It never touches
 the boards already there: an account over the limit keeps every one of them and
 simply cannot create the next.
 

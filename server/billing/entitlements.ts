@@ -8,7 +8,8 @@
 
 import { Plan, SubscriptionStatus } from '@prisma/client'
 import { db } from '../db'
-import { currentPeriod, PLANS, type PlanDefinition, type PlanLimits } from './plans'
+import { env } from '../env'
+import { currentPeriod, PLANS, TEAM_LIMITS, type PlanDefinition, type PlanLimits, type TeamLimits } from './plans'
 
 /**
  * Statuses that still carry the paid plan.
@@ -29,6 +30,8 @@ export interface Entitlements {
   plan: Plan
   definition: PlanDefinition
   limits: PlanLimits
+  /** True when AI comes from a paid team rather than the person's own plan. */
+  aiViaTeam: boolean
   /** Boards owned right now, against `limits.boards`. */
   boardsUsed: number
   aiUsed: number
@@ -39,24 +42,34 @@ export interface Entitlements {
 export async function entitlementsFor(userId: string): Promise<Entitlements> {
   const [subscription, boardsUsed, usage] = await Promise.all([
     db.subscription.findUnique({ where: { userId } }),
-    db.board.count({ where: { ownerId: userId } }),
+    // Personal boards only: a team board counts against the team's allowance.
+    db.board.count({ where: { ownerId: userId, teamId: null } }),
     db.aiUsage.findUnique({ where: { userId_period: { userId, period: currentPeriod() } } }),
   ])
 
   const paid =
-    subscription !== null &&
-    PAID_STATUSES.includes(subscription.status) &&
-    // A cancelled-at-period-end subscription keeps working until the date it
-    // was paid up to, which is exactly what Stripe's own status says.
-    (subscription.currentPeriodEnd === null || subscription.currentPeriodEnd.getTime() > Date.now())
+    // Local-only override (DEV_PREMIUM in .env, refused under NODE_ENV=
+    // production). Nothing is written to the subscription row, so clearing
+    // the flag drops the account straight back to Free.
+    env.devPremium ||
+    (subscription !== null &&
+      PAID_STATUSES.includes(subscription.status) &&
+      // A cancelled-at-period-end subscription keeps working until the date
+      // it was paid up to, which is exactly what Stripe's own status says.
+      (subscription.currentPeriodEnd === null ||
+        subscription.currentPeriodEnd.getTime() > Date.now()))
 
   const plan = paid ? Plan.pro : Plan.free
   const definition = PLANS[plan]
+  // A paid team gives each of its members the AI command bar, on top of
+  // whatever their own plan says. Boards stay as their own plan has them.
+  const viaTeam = !paid && (await inPaidTeam(userId))
 
   return {
     plan,
     definition,
-    limits: definition.limits,
+    limits: viaTeam ? { ...definition.limits, ai: true, aiPerMonth: PLANS.team.limits.aiPerMonth } : definition.limits,
+    aiViaTeam: viaTeam,
     boardsUsed,
     aiUsed: usage?.count ?? 0,
   }
@@ -73,7 +86,8 @@ export interface BoardDenial {
 
 export type AiDenial =
   | { code: 'ai_locked'; message: string }
-  | { code: 'ai_quota'; message: string; limit: number; used: number }
+  /** `upgrade` when a bigger allowance is for sale — a Free account's taster. */
+  | { code: 'ai_quota'; message: string; limit: number; used: number; upgrade: boolean }
 
 export function boardDenial(entitlements: Entitlements): BoardDenial | null {
   const { boards } = entitlements.limits
@@ -95,11 +109,17 @@ export function aiDenial(entitlements: Entitlements): AiDenial | null {
     }
   }
   if (aiPerMonth !== null && entitlements.aiUsed >= aiPerMonth) {
+    // Free gets a taster; running out of it is the moment Premium is for.
+    // A paid allowance running out has nothing left to sell.
+    const upgrade = entitlements.plan === Plan.free && !entitlements.aiViaTeam
     return {
       code: 'ai_quota',
-      message: `You have used all ${aiPerMonth.toLocaleString()} AI commands included this month. Your allowance resets on the 1st.`,
+      message: upgrade
+        ? `You have used the ${aiPerMonth.toLocaleString()} free AI commands for this month. Premium includes ${PLANS.pro.limits.aiPerMonth?.toLocaleString()} a month — or yours reset on the 1st.`
+        : `You have used all ${aiPerMonth.toLocaleString()} AI commands included this month. Your allowance resets on the 1st.`,
       limit: aiPerMonth,
       used: entitlements.aiUsed,
+      upgrade,
     }
   }
   return null
@@ -114,4 +134,69 @@ export async function recordAiUse(userId: string): Promise<void> {
     create: { userId, period, count: 1 },
     update: { count: { increment: 1 } },
   })
+}
+
+/* ------------------------------------------------------------------ *
+ * Teams.
+ * ------------------------------------------------------------------ */
+
+/** A team's subscription counts under the same rules as a person's. */
+export function subscriptionPays(
+  subscription: { status: SubscriptionStatus; currentPeriodEnd: Date | null } | null,
+): boolean {
+  return (
+    subscription !== null &&
+    PAID_STATUSES.includes(subscription.status) &&
+    (subscription.currentPeriodEnd === null || subscription.currentPeriodEnd.getTime() > Date.now())
+  )
+}
+
+async function inPaidTeam(userId: string): Promise<boolean> {
+  if (env.devPremium) return true
+  const teams = await db.teamMember.findMany({
+    where: { userId },
+    select: { team: { select: { subscription: true } } },
+  })
+  return teams.some((t) => subscriptionPays(t.team.subscription))
+}
+
+export interface TeamEntitlements {
+  plan: 'free' | 'team'
+  limits: TeamLimits
+  members: number
+  boards: number
+}
+
+export async function teamEntitlements(teamId: string): Promise<TeamEntitlements> {
+  const [subscription, members, boards] = await Promise.all([
+    db.teamSubscription.findUnique({ where: { teamId } }),
+    db.teamMember.count({ where: { teamId } }),
+    db.board.count({ where: { teamId } }),
+  ])
+  const plan = env.devPremium || subscriptionPays(subscription) ? 'team' : 'free'
+  return { plan, limits: TEAM_LIMITS[plan], members, boards }
+}
+
+export interface TeamDenial {
+  code: 'team_board_limit' | 'team_member_limit'
+  message: string
+  limit: number
+}
+
+export function teamBoardDenial(t: TeamEntitlements): TeamDenial | null {
+  if (t.limits.boards === null || t.boards < t.limits.boards) return null
+  return {
+    code: 'team_board_limit',
+    message: `A free team holds ${t.limits.boards} boards. Upgrade the team to the Team plan for unlimited boards.`,
+    limit: t.limits.boards,
+  }
+}
+
+export function teamMemberDenial(t: TeamEntitlements): TeamDenial | null {
+  if (t.limits.members === null || t.members < t.limits.members) return null
+  return {
+    code: 'team_member_limit',
+    message: `A free team has room for ${t.limits.members} people. Upgrade the team to the Team plan to add more.`,
+    limit: t.limits.members,
+  }
 }

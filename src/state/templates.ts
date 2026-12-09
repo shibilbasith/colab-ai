@@ -251,7 +251,7 @@ function flowchart(): BoardDoc {
 
 function mindmap(): BoardDoc {
   const centre = box('ellipse', 0, 0, 280, 130, 'Central idea', {
-    stroke: '#6b64ef',
+    stroke: '#b08600',
     fill: '#EDE9FE',
   })
 
@@ -270,7 +270,7 @@ function mindmap(): BoardDoc {
 
   for (const spoke of spokes) {
     const node = box('rect', spoke.dx, spoke.dy, 240, 100, spoke.label, {
-      stroke: '#6b64ef',
+      stroke: '#b08600',
       fill: 'transparent',
     })
     elements.push(node, link(centre, node))

@@ -125,6 +125,9 @@ export const IconEraser = ({ size, className }: P) =>
 export const IconSticky = ({ size, className }: P) =>
   svg(<><path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h12a1.5 1.5 0 0 1 1.5 1.5v8.2L13.7 19.5H6a1.5 1.5 0 0 1-1.5-1.5Z" /><path d="M19.4 13.7h-4.2a1.5 1.5 0 0 0-1.5 1.5v4.2" /></>, size, className)
 
+export const IconEmoji = ({ size, className }: P) =>
+  svg(<><circle cx="12" cy="12" r="8.5" /><path d="M8.8 14.4a4 4 0 0 0 6.4 0" /><path d="M9.2 9.6h.01" /><path d="M14.8 9.6h.01" /></>, size, className)
+
 export const IconChart = ({ size, className }: P) =>
   svg(<><path d="M4.5 19.5V13" /><path d="M9.7 19.5V8.5" /><path d="M14.9 19.5v-7" /><path d="M20 19.5V5" /></>, size, className)
 
@@ -237,6 +240,9 @@ export const IconEye = ({ size, className }: P) =>
 export const IconTable = ({ size, className }: P) =>
   svg(<><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17" /><path d="M9.5 9.5v10" /></>, size, className)
 
+export const IconImport = ({ size, className }: P) =>
+  svg(<><path d="M12 3.5v10" /><path d="m8.2 10 3.8 3.8L15.8 10" /><path d="M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" /></>, size, className)
+
 export const IconGauge = ({ size, className }: P) =>
   svg(<><path d="M4.2 17a8.5 8.5 0 1 1 15.6 0" /><path d="m12 13.5 3.6-3.8" /></>, size, className)
 
@@ -310,3 +316,76 @@ export const IconRename = ({ size, className }: P) =>
 
 export const IconLink = ({ size, className }: P) =>
   svg(<><path d="M10.2 13.8a3.7 3.7 0 0 0 5.3 0l2.6-2.6a3.75 3.75 0 0 0-5.3-5.3l-1.3 1.3" /><path d="M13.8 10.2a3.7 3.7 0 0 0-5.3 0l-2.6 2.6a3.75 3.75 0 0 0 5.3 5.3l1.3-1.3" /></>, size, className)
+
+/* ------------------------------ document ------------------------------ */
+
+export const IconDocument = ({ size, className }: P) =>
+  svg(
+    <>
+      <path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z" />
+      <path d="M13.5 3.5V8h4.5" />
+      <path d="M9 12h6" />
+      <path d="M9 15.5h6" />
+    </>,
+    size,
+    className,
+  )
+
+export const IconSplitView = ({ size, className }: P) =>
+  svg(<><rect x="3.5" y="4.5" width="17" height="15" rx="2.2" /><path d="M11 4.5v15" /><path d="M6 8.5h2.5" /><path d="M6 11.5h2.5" /></>, size, className)
+
+export const IconCanvasView = ({ size, className }: P) =>
+  svg(
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.2" />
+      <rect x="7" y="8" width="4.5" height="4" rx="0.8" />
+      <circle cx="15.5" cy="14.5" r="2" />
+    </>,
+    size,
+    className,
+  )
+
+export const IconGrip = ({ size, className }: P) =>
+  svg(
+    <>
+      <circle cx="9" cy="6.5" r="0.9" fill="currentColor" />
+      <circle cx="15" cy="6.5" r="0.9" fill="currentColor" />
+      <circle cx="9" cy="12" r="0.9" fill="currentColor" />
+      <circle cx="15" cy="12" r="0.9" fill="currentColor" />
+      <circle cx="9" cy="17.5" r="0.9" fill="currentColor" />
+      <circle cx="15" cy="17.5" r="0.9" fill="currentColor" />
+    </>,
+    size,
+    className,
+  )
+
+export const IconTimer = ({ size, className }: P) =>
+  svg(<><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V10" /><path d="M10 3.5h4" /><path d="M12 3.5v3" /><path d="m18.2 7.3 1.3-1.3" /></>, size, className)
+
+export const IconPause = ({ size, className }: P) =>
+  svg(<><path d="M9 6.5v11" /><path d="M15 6.5v11" /></>, size, className)
+
+export const IconPlay = ({ size, className }: P) =>
+  svg(<path d="M8.5 6.2v11.6L18 12Z" />, size, className)
+
+export const IconPresent = ({ size, className }: P) =>
+  svg(<><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.8" /><path d="M12 16v3.5" /><path d="M8.5 19.5h7" /><path d="m10.5 8 3.5 2.2-3.5 2.2Z" /></>, size, className)
+
+export const IconChevronLeft = ({ size, className }: P) => svg(<path d="m14.5 6-6 6 6 6" />, size, className)
+
+export const IconChevronRight = ({ size, className }: P) => svg(<path d="m9.5 6 6 6-6 6" />, size, className)
+
+export const IconVote = ({ size, className }: P) =>
+  svg(<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none" /></>, size, className)
+
+export const IconBell = ({ size, className }: P) =>
+  svg(<><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14Z" /><path d="M10.2 20a2 2 0 0 0 3.6 0" /></>, size, className)
+
+export const IconWand = ({ size, className }: P) =>
+  svg(<><path d="m4.5 19.5 10-10" /><path d="m13 8 3 3" /><path d="M17.5 3.5v3M16 5h3" /><path d="M19.5 10.5v2M18.5 11.5h2" /><path d="M8.5 3.5v2M7.5 4.5h2" /></>, size, className)
+
+export const IconSort = ({ size, className }: P) =>
+  svg(<><rect x="4" y="4.5" width="4.5" height="4.5" rx="1" /><rect x="4" y="13" width="4.5" height="4.5" rx="1" /><rect x="11" y="4.5" width="4.5" height="4.5" rx="1" /><rect x="11" y="13" width="4.5" height="4.5" rx="1" /><path d="M19.5 5v14" /></>, size, className)
+
+export const IconCommand = ({ size, className }: P) =>
+  svg(<path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9Zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1 1 17.5 9H15Zm0 0v6m0 0h-6m6 0v2.5a2.5 2.5 0 1 0 2.5-2.5H15Zm-6 0v2.5A2.5 2.5 0 1 1 6.5 15H9Z" />, size, className)

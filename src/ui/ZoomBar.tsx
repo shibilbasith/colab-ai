@@ -20,7 +20,7 @@ export function ZoomBar() {
   const PatternIcon = shown === 'dots' ? IconDotGrid : IconGrid
 
   return (
-    <div className="pointer-events-none absolute bottom-4 left-3 z-30 flex items-center gap-2" data-interactive>
+    <div className="zoom-bar pointer-events-none absolute bottom-4 left-3 z-30 flex items-center gap-2" data-interactive>
       <div className="island pointer-events-auto flex items-center p-1">
         <button className="tool-btn" title="Zoom out — ⌘−" onClick={() => zoomBy(1 / 1.2)}>
           <IconMinus size={16} />

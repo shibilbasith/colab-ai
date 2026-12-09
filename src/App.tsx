@@ -1,17 +1,34 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { probeAi } from './ai/client'
-import { applyOps, findFreeSpot } from './ai/ops'
+import { applyOps } from './ai/ops'
+import { DocPane } from './doc/DocPane'
 import { useKeyboard } from './interaction/useKeyboard'
+import { pasteTable, usePaste } from './interaction/usePaste'
+import { looksTabular } from './lib/csv'
+import { emojiFromDataTransfer, hasEmojiDrag } from './lib/emoji'
+import { screenToWorld } from './lib/math'
 import { currentPath, navigate, useRoute } from './lib/router'
 import { watchSystemTheme } from './lib/theme'
 import { useAuth } from './state/auth'
 import { useBilling } from './state/billing'
 import { startCollaboration } from './state/collab'
-import { makeImage } from './state/factories'
+import { useSession } from './state/session'
+import { SourceDialog } from './ui/Sources'
+import { PublicBoard } from './ui/PublicBoard'
+import { takeArrivalFromUrl } from './state/arrival'
+import { useDoc } from './state/doc'
+import { EMOJI_SIZE, makeEmoji } from './state/factories'
+import { placeImageFile, placeTextContent } from './state/insert'
 import { loadSnapshot, startPersistence } from './state/persist'
 import { useStore } from './state/store'
+import { useTransient } from './state/transient'
 import { AiBar } from './ui/AiBar'
 import { AuthScreen } from './ui/auth/AuthScreen'
+import { ChartPanel } from './ui/ChartPanel'
+import { ContextMenu } from './ui/ContextMenu'
+import { ExportDialog } from './ui/ExportDialog'
+import { FilePickers } from './ui/FilePickers'
+import { TablePanel } from './ui/TablePanel'
 import { UpgradeDialog } from './ui/billing/UpgradeDialog'
 import { Home } from './ui/home/Home'
 import { Landing } from './ui/landing/Landing'
@@ -22,6 +39,11 @@ import { StylePanel } from './ui/StylePanel'
 import { Toolbar } from './ui/Toolbar'
 import { TopBar } from './ui/TopBar'
 import { ZoomBar } from './ui/ZoomBar'
+import { FollowFrame, useFollowCamera } from './ui/Follow'
+import { PresentOverlay, usePresent } from './ui/Present'
+import { CommandPalette } from './ui/CommandPalette'
+import { BlankStarter } from './ui/BlankStarter'
+import { AiReview } from './ui/AiReview'
 import type { BlockKind } from './types'
 
 /* ------------------------------------------------------------------ *
@@ -41,6 +63,10 @@ export default function App() {
     void bootstrap()
     return watchSystemTheme(() => useStore.getState().syncSystemTheme())
   }, [bootstrap])
+
+  // Before the gate, and before the session has even been resolved: a public
+  // board is for people with no account, and an embed should not wait on one.
+  if (route.name === 'public') return <PublicBoard token={route.token} embed={route.embed} />
 
   if (status === 'loading') return <Splash />
 
@@ -89,8 +115,8 @@ function Splash() {
 
 function BoardScreen({ boardId }: { boardId: string }) {
   useKeyboard()
-  const fileRef = useRef<HTMLInputElement>(null)
-  const dropPoint = useRef<{ x: number; y: number } | null>(null)
+  usePaste()
+  useFollowCamera()
 
   /* --------------------------- boot the board --------------------------- */
 
@@ -98,7 +124,9 @@ function BoardScreen({ boardId }: { boardId: string }) {
     // Paint the cached copy immediately; `init` replaces it a moment later
     // with whatever the server actually holds.
     const cached = loadSnapshot(boardId)
+    useDoc.setState({ blocks: cached?.docBlocks ?? [], focus: null })
     useStore.setState({
+      following: null,
       elements: cached?.elements ?? [],
       comments: cached?.comments ?? [],
       boardName: cached?.boardName || 'Untitled board',
@@ -111,6 +139,7 @@ function BoardScreen({ boardId }: { boardId: string }) {
     })
 
     markOpened(boardId)
+    takeArrivalFromUrl()
     const stopPersist = startPersistence(boardId)
     const stopCollab = startCollaboration(boardId)
     // Both are per-account rather than per-board, but the board screen is
@@ -136,34 +165,71 @@ function BoardScreen({ boardId }: { boardId: string }) {
       )
     }
 
-    const pickImage = (e: Event) => {
-      const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail
-      dropPoint.current = { x, y }
-      fileRef.current?.click()
-    }
-
     window.addEventListener('colab:place-block', placeBlock)
-    window.addEventListener('colab:pick-image', pickImage)
-    return () => {
-      window.removeEventListener('colab:place-block', placeBlock)
-      window.removeEventListener('colab:pick-image', pickImage)
-    }
+    return () => window.removeEventListener('colab:place-block', placeBlock)
   }, [])
 
-  /* ------------------------------ drop files ---------------------------- */
+  /* --------------------------- drops on the canvas ---------------------- */
 
   useEffect(() => {
     const onDrop = (e: DragEvent) => {
+      const target = e.target
+      // Text dropped into the document is the document's to handle. A file
+      // is not: left alone, the browser would navigate away to open it.
+      if (target instanceof Element && target.closest('[data-doc-pane]')) {
+        if (hasFiles(e.dataTransfer)) e.preventDefault()
+        return
+      }
       e.preventDefault()
-      const file = e.dataTransfer?.files?.[0]
-      if (!file?.type.startsWith('image/')) return
+      // A drop on the toolbar or a panel is aimed at that panel, not the board.
+      if (target instanceof Element && target.closest('[data-interactive]')) return
+      // With the document beside it, the canvas no longer starts at the window's edge.
+      const pane = document.querySelector('[data-canvas-pane]')
+      if (!pane) return
+      const origin = pane.getBoundingClientRect()
+      const clientX = e.clientX - origin.left
+      const clientY = e.clientY - origin.top
+
+      const emoji = emojiFromDataTransfer(e.dataTransfer)
+      if (emoji) {
+        addEmojiAt(emoji, clientX, clientY)
+        return
+      }
+
       const { camera } = useStore.getState()
-      addImageFile(file, {
-        x: e.clientX / camera.zoom + camera.x,
-        y: e.clientY / camera.zoom + camera.y,
-      })
+      const world = {
+        x: clientX / camera.zoom + camera.x,
+        y: clientY / camera.zoom + camera.y,
+      }
+
+      const file = e.dataTransfer?.files?.[0]
+      if (file) {
+        if (file.type.startsWith('image/')) placeImageFile(file, world)
+        else if (isDataFile(file)) {
+          // The file is the best title the table is going to get.
+          const title = file.name.replace(/\.[^.]+$/, '')
+          void file.text().then((text) => dropText(text, world, title))
+        }
+        return
+      }
+
+      // A range dragged straight out of a spreadsheet arrives as text, not
+      // as a file.
+      const text = e.dataTransfer?.getData('text/plain')
+      if (text) dropText(text, world)
     }
-    const onDragOver = (e: DragEvent) => e.preventDefault()
+    const onDragOver = (e: DragEvent) => {
+      if (e.target instanceof Element && e.target.closest('[data-doc-pane]')) {
+        if (hasFiles(e.dataTransfer)) {
+          e.preventDefault()
+          e.dataTransfer!.dropEffect = 'none'
+        }
+        return
+      }
+      e.preventDefault()
+      // Say "copy" so the cursor promises a new glyph rather than a move.
+      if (e.dataTransfer && hasEmojiDrag(e.dataTransfer)) e.dataTransfer.dropEffect = 'copy'
+    }
 
     window.addEventListener('drop', onDrop)
     window.addEventListener('dragover', onDragOver)
@@ -173,31 +239,134 @@ function BoardScreen({ boardId }: { boardId: string }) {
     }
   }, [])
 
+  const presenting = usePresent((s) => s.index !== null)
+  // A show outlives nothing: leaving the board ends it.
+  useEffect(() => () => usePresent.getState().stop(), [])
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-[var(--color-shell)]">
-      <Scene />
-      <TopBar />
-      <Toolbar />
-      <StylePanel />
-      <ZoomBar />
-      <RightRail />
-      <AiBar />
+      <BoardPanes presenting={presenting} />
+      {!presenting && <TopBar />}
+      {!presenting && <RightRail />}
       <UpgradeDialog />
+      <ExportDialog />
+      <SourceDialog />
+      <ContextMenu />
       <DeniedNotice />
-      <ShortcutHint />
+      <Notice />
+      {!presenting && <CommandPalette />}
 
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          if (file) addImageFile(file, dropPoint.current)
-          e.target.value = ''
-        }}
-      />
+      <FilePickers />
     </div>
+  )
+}
+
+/** Below this width there is no room for two panes; the split shows the canvas. */
+const NARROW = 768
+
+/**
+ * The document and the canvas, alone or side by side. The canvas pane is a
+ * positioned box of its own, so its floating chrome anchors to it rather
+ * than to the window, and everything measuring pointer positions already
+ * does so against the surface's own rect.
+ */
+function BoardPanes({ presenting }: { presenting: boolean }) {
+  const stored = useDoc((s) => s.view)
+  const split = useDoc((s) => s.split)
+  const narrow = useNarrow()
+  const view = narrow && stored === 'both' ? 'canvas' : stored
+
+  useEffect(() => {
+    // A canvas selection hidden from view should not be deletable by a stray key.
+    if (view !== 'doc') return
+    const s = useStore.getState()
+    s.clearSelection()
+    s.setEditing(null)
+    useTransient.getState().setContextMenu(null)
+  }, [view])
+
+  const docWidth = view === 'doc' ? '100%' : `${split * 100}%`
+
+  return (
+    <>
+      {view !== 'canvas' && (
+        <div
+          className={`absolute inset-y-0 left-0 z-[1] ${view === 'both' ? 'border-r border-[var(--color-line)]' : ''}`}
+          style={{ width: docWidth }}
+        >
+          <DocPane />
+        </div>
+      )}
+      {view === 'both' && <SplitHandle at={split} />}
+      {view !== 'doc' && (
+        <div
+          data-canvas-pane
+          className="canvas-pane absolute inset-y-0 right-0 overflow-hidden"
+          style={{ left: view === 'both' ? docWidth : 0 }}
+        >
+          <Scene />
+          {presenting ? (
+            <PresentOverlay />
+          ) : (
+            <>
+              <Toolbar />
+              <StylePanel />
+              <ZoomBar />
+              <ChartPanel />
+              <TablePanel />
+              <AiBar />
+              <AiReview />
+              <ShortcutHint />
+              <BlankStarter />
+            </>
+          )}
+          <FollowFrame />
+        </div>
+      )}
+    </>
+  )
+}
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.innerWidth < NARROW)
+  useEffect(() => {
+    const onResize = () => setNarrow(window.innerWidth < NARROW)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return narrow
+}
+
+function SplitHandle({ at }: { at: number }) {
+  const [active, setActive] = useState(false)
+  return (
+    <div
+      className="doc-split-handle"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize document and canvas"
+      aria-valuenow={Math.round(at * 100)}
+      tabIndex={0}
+      data-active={active}
+      style={{ left: `${at * 100}%` }}
+      onPointerDown={(e) => {
+        e.preventDefault()
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setActive(true)
+      }}
+      onPointerMove={(e) => {
+        if (!active) return
+        useDoc.getState().setSplit(e.clientX / window.innerWidth)
+      }}
+      onPointerUp={() => setActive(false)}
+      onPointerCancel={() => setActive(false)}
+      onDoubleClick={() => useDoc.getState().setSplit(0.42)}
+      onKeyDown={(e) => {
+        const step = e.shiftKey ? 0.1 : 0.02
+        if (e.key === 'ArrowLeft') useDoc.getState().setSplit(at - step)
+        if (e.key === 'ArrowRight') useDoc.getState().setSplit(at + step)
+      }}
+    />
   )
 }
 
@@ -231,36 +400,77 @@ function defaultMetricFor(kind: BlockKind): string | undefined {
   return undefined
 }
 
-/** Read a dropped or picked image, size it to its natural aspect, and place it. */
-function addImageFile(file: File, at: { x: number; y: number } | null) {
-  const reader = new FileReader()
-  reader.onload = () => {
-    const src = String(reader.result)
-    const probe = new Image()
-    probe.onload = () => {
-      const scale = Math.min(1, 420 / Math.max(probe.width, probe.height))
-      const w = Math.round(probe.width * scale)
-      const h = Math.round(probe.height * scale)
-      const spot = at ?? findFreeSpot(w, h)
-      const el = makeImage(spot.x - w / 2, spot.y - h / 2, useStore.getState().me.id, src, w, h)
-      useStore.getState().addElements([el], { label: 'Add image' })
-    }
-    probe.src = src
-  }
-  reader.readAsDataURL(file)
+/**
+ * Place a dragged glyph where it was dropped. The recents list lives in the
+ * toolbar, so the drop announces what it used rather than reaching for it.
+ */
+function addEmojiAt(char: string, x: number, y: number) {
+  const s = useStore.getState()
+  if (!s.canEdit()) return
+  const world = screenToWorld({ x, y }, s.camera)
+  const el = makeEmoji(world.x - EMOJI_SIZE / 2, world.y - EMOJI_SIZE / 2, s.me.id, char)
+  s.addElements([el], { label: 'Add emoji' })
+  useStore.getState().setSelection([el.id])
+  // The drag placed it, so the armed tool has done its job.
+  if (!s.toolLocked) s.setTool('select')
+  window.dispatchEvent(new CustomEvent('colab:emoji-used', { detail: { char } }))
 }
 
-/** A one-time nudge toward the two things people miss: space to pan, ⌘/ for AI. */
-function ShortcutHint() {
-  const elements = useStore((s) => s.elements.length)
-  const dismissed = typeof localStorage !== 'undefined' && localStorage.getItem('colab-ai:hint') === '1'
-  if (dismissed || !elements) return null
+const hasFiles = (data: DataTransfer | null) => !!data && Array.from(data.types).includes('Files')
+
+/** Files worth opening as data rather than refusing outright. */
+function isDataFile(file: File): boolean {
+  return (
+    /\.(csv|tsv|txt)$/i.test(file.name) ||
+    file.type === 'text/csv' ||
+    file.type === 'text/tab-separated-values' ||
+    file.type === 'text/plain'
+  )
+}
+
+/** Imported or dropped text: a grid becomes a table, anything else writing. */
+function dropText(text: string, at: { x: number; y: number } | null, title?: string) {
+  if (looksTabular(text)) pasteTable(text, at, { title, verb: title ? 'Imported' : 'Pasted' })
+  else placeTextContent(text, at)
+}
+
+/**
+ * What just happened, when the board cannot show it: how much of a paste
+ * landed, how big an export came out. Says its piece and goes.
+ */
+function Notice() {
+  const notice = useTransient((s) => s.notice)
+  const setNotice = useTransient((s) => s.setNotice)
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(null), 4200)
+    return () => window.clearTimeout(timer)
+  }, [notice, setNotice])
+
+  if (!notice) return null
 
   return (
-    <div className="island rise pointer-events-auto absolute top-[68px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-[11.5px] text-[var(--color-ink-500)]">
+    <div className="island rise pointer-events-auto absolute bottom-[92px] left-1/2 z-30 -translate-x-1/2 px-3.5 py-2 text-[12px] text-[var(--color-ink-700)]">
+      {notice}
+    </div>
+  )
+}
+
+/** A one-time nudge toward the things people miss: space to pan, ⌘K, ⌘/ for AI. */
+function ShortcutHint() {
+  const elements = useStore((s) => s.elements.length)
+  // A running timer shows its status in this same spot, and matters more.
+  const session = useSession((s) => !!s.view?.timer)
+  const dismissed = typeof localStorage !== 'undefined' && localStorage.getItem('colab-ai:hint') === '1'
+  if (dismissed || !elements || session) return null
+
+  return (
+    <div className="shortcut-hint island rise pointer-events-auto absolute top-[68px] left-1/2 z-20 flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-[11.5px] text-[var(--color-ink-500)]">
       <span>
         Hold <Kbd>Space</Kbd> to pan · <Kbd>⌘</Kbd>
-        <Kbd>/</Kbd> for AI · <Kbd>N</Kbd> for a sticky note
+        <Kbd>K</Kbd> for any command · <Kbd>⌘</Kbd>
+        <Kbd>/</Kbd> for AI
       </span>
       <button
         className="rounded px-1 text-[var(--color-ink-400)] hover:text-[var(--color-ink-900)]"

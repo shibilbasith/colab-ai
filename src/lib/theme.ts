@@ -105,7 +105,7 @@ const STROKE_PAIRS: Record<string, string> = {
   '#2f9e44': '#5FD08A',
   '#1971c2': '#6FB6F5',
   '#f08c00': '#F5B547',
-  '#6b64ef': '#9A94FF',
+  '#b08600': '#ffd95c',
 }
 
 /** Shape fills — washes in light, deep tints in dark. */
@@ -173,19 +173,19 @@ export interface ChartTokens {
 
 export const CHART_TOKENS: Record<Resolved, ChartTokens> = {
   light: {
-    primary: '#14161a',
-    secondary: '#6b7280',
-    muted: '#9aa1ab',
+    primary: '#191714',
+    secondary: '#726d63',
+    muted: '#9b9689',
     surface: '#ffffff',
-    grid: '#eceef2',
+    grid: '#f0efe7',
     series: SERIES_LIGHT,
   },
   dark: {
-    primary: '#eceef4',
-    secondary: '#a3aab8',
-    muted: '#767e8d',
-    surface: '#1b1d23',
-    grid: '#2b2f38',
+    primary: '#f2f0ea',
+    secondary: '#a29d92',
+    muted: '#7d786e',
+    surface: '#211f1b',
+    grid: '#322f29',
     series: SERIES_DARK,
   },
 }
@@ -198,6 +198,8 @@ export interface CanvasTokens {
   gridMinor: string
   /** Backdrop behind an arrow label so the line does not run through it. */
   labelKnockout: string
+  /** Selection chrome — the frame, its handles, the marquee, the hover dash.
+      Ink rather than the brand yellow, so it holds against pale artwork. */
   brand: string
   snapGuide: string
   frameBorder: string
@@ -205,20 +207,20 @@ export interface CanvasTokens {
 
 export const CANVAS_TOKENS: Record<Resolved, CanvasTokens> = {
   light: {
-    gridMajor: '20,22,26',
-    gridMinor: '20,22,26',
+    gridMajor: '25,23,20',
+    gridMinor: '25,23,20',
     labelKnockout: '#ffffff',
-    brand: '#6b64ef',
-    snapGuide: '#ec4899',
-    frameBorder: '#dcdee5',
+    brand: '#191714',
+    snapGuide: '#f4761f',
+    frameBorder: '#dedbcf',
   },
   dark: {
-    gridMajor: '190,200,220',
-    gridMinor: '190,200,220',
-    labelKnockout: '#1b1d23',
-    brand: '#9a94ff',
-    snapGuide: '#f472b6',
-    frameBorder: '#3a3f4b',
+    gridMajor: '214,209,198',
+    gridMinor: '214,209,198',
+    labelKnockout: '#211f1b',
+    brand: '#f2f0ea',
+    snapGuide: '#f59e4b',
+    frameBorder: '#443f37',
   },
 }
 

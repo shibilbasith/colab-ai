@@ -1,0 +1,143 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - heading "export harness" [level=1] [ref=e4]
+    - list [ref=e5]:
+      - listitem [ref=e6]: ✓ prose is not a table
+      - listitem [ref=e7]: ✓ csv is a table
+      - listitem [ref=e8]: ✓ tsv is a table
+      - listitem [ref=e9]:
+        - text: ✓ money parses
+        - emphasis [ref=e10]: (12400)
+      - listitem [ref=e11]:
+        - text: ✓ parens are negative
+        - emphasis [ref=e12]: (-1250)
+      - listitem [ref=e13]: ✓ percent parses
+      - listitem [ref=e14]: ✓ words do not parse
+      - listitem [ref=e15]:
+        - text: ✓ header became columns
+        - emphasis [ref=e16]: (Month|Revenue|New customers)
+      - listitem [ref=e17]:
+        - text: ✓ six rows kept
+        - emphasis [ref=e18]: (6)
+      - listitem [ref=e19]:
+        - text: ✓ numeric columns found
+        - emphasis [ref=e20]: (1,2)
+      - listitem [ref=e21]:
+        - text: ✓ currency became a number
+        - emphasis [ref=e22]: (12400)
+      - listitem [ref=e23]:
+        - text: ✓ tabs win over commas
+        - emphasis [ref=e24]: (Region|Q1|Q2)
+      - listitem [ref=e25]:
+        - text: ✓ chart labels come from the text column
+        - emphasis [ref=e26]: (Jan,Feb,Mar,Apr,May,Jun)
+      - listitem [ref=e27]:
+        - text: ✓ a series per numeric column
+        - emphasis [ref=e28]: (2)
+      - listitem [ref=e29]:
+        - text: ✓ months read as a run of time
+        - emphasis [ref=e30]: (line)
+      - listitem [ref=e31]:
+        - text: ✓ readings survived
+        - emphasis [ref=e32]: (24120)
+      - listitem [ref=e33]: ✓ empty table charts nothing
+      - listitem [ref=e34]:
+        - text: ✓ round trip keeps the readings
+        - emphasis [ref=e35]: (24120)
+      - listitem [ref=e36]:
+        - text: ✓ round trip marks the numbers
+        - emphasis [ref=e37]: (1,2)
+  - generic:
+    - generic:
+      - generic:
+        - generic: Quarterly review
+    - generic:
+      - generic:
+        - generic: Pasted from the finance sheet →
+    - generic:
+      - generic:
+        - img
+        - generic:
+          - generic: Revenue by month
+        - generic:
+          - generic:
+            - img [ref=e38]:
+              - generic [ref=e41]: "0"
+              - generic [ref=e44]: 5K
+              - generic [ref=e47]: 10K
+              - generic [ref=e50]: 15K
+              - generic [ref=e53]: 20K
+              - generic [ref=e56]: 25K
+              - generic [ref=e59]: Jan
+              - generic [ref=e60]: Feb
+              - generic [ref=e61]: Mar
+              - generic [ref=e62]: Apr
+              - generic [ref=e63]: May
+              - generic [ref=e64]: Jun
+              - generic [ref=e72]: 24.1K
+              - generic [ref=e80]: "51"
+              - generic [ref=e81]: Month
+            - generic:
+              - generic:
+                - generic: Revenue
+              - generic:
+                - generic: New customers
+    - generic:
+      - generic:
+        - generic:
+          - img
+          - generic:
+            - generic: Revenue by month
+          - generic:
+            - generic:
+              - img
+              - table:
+                - row:
+                  - columnheader:
+                    - generic: Month
+                  - columnheader:
+                    - generic: Revenue
+                  - columnheader:
+                    - generic: New customers
+                - row:
+                  - cell:
+                    - generic: Jan
+                  - cell:
+                    - generic: "12400"
+                  - cell:
+                    - generic: "18"
+                - row:
+                  - cell:
+                    - generic: Feb
+                  - cell:
+                    - generic: "14900"
+                  - cell:
+                    - generic: "22"
+                - row:
+                  - cell:
+                    - generic: Mar
+                  - cell:
+                    - generic: "18250"
+                  - cell:
+                    - generic: "31"
+                - row:
+                  - cell:
+                    - generic: Apr
+                  - cell:
+                    - generic: "17010"
+                  - cell:
+                    - generic: "27"
+                - row:
+                  - cell:
+                    - generic: May
+                  - cell:
+                    - generic: "21880"
+                  - cell:
+                    - generic: "44"
+                - row:
+                  - cell:
+                    - generic: Jun
+                  - cell:
+                    - generic: "24120"
+                  - cell:
+                    - generic: "51"

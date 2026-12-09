@@ -1,0 +1,31 @@
+- generic [ref=e4]:
+  - generic:
+    - generic:
+      - generic:
+        - generic:
+          - generic: Onboarding emails feel generic
+      - generic:
+        - generic:
+          - generic: Pricing page confuses teams
+      - generic:
+        - generic:
+          - generic: SSO missing blocks enterprise
+      - generic:
+        - generic:
+          - generic: Mobile app crashes on login
+      - generic:
+        - generic:
+          - generic: Too many clicks to invite
+      - generic:
+        - generic:
+          - generic: Annual plan discount unclear
+      - generic:
+        - generic:
+          - generic: Slow board load on big canvases
+      - generic:
+        - generic:
+          - generic: No audit log for admins
+      - generic:
+        - generic:
+          - generic: When a refund request comes in, support checks if it's within 30 days. If yes, refund automatically. If not, escalate to a manager who approves or denies. Then notify the customer.
+  - img
