@@ -1,5 +1,7 @@
 # Colab AI
 
+**▶ Live demo:** [colab-ai-2112-ma19.onrender.com](https://colab-ai-2112-ma19.onrender.com)
+
 A collaborative analytics, reporting and infinite-canvas workspace. Structured
 business data and unstructured thinking live on the same surface: drop a revenue
 report next to a hand-drawn arrow next to a sticky note, and talk about all three
